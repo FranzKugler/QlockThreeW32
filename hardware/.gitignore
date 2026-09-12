@@ -28,9 +28,11 @@ fp-info-cache
 production/
 
 # 3D exports. board.stl and body.stl come out of KiCad and OpenSCAD; nothing in
-# the project reads them back, body.scad builds from BOSL2 alone.
+# the project reads them back, body.scad builds from BOSL2 alone. body.py's
+# STEP output lands next to it in step/ for the same reason.
 #
 # Written with the leading ** on purpose: a pattern containing a slash is
 # anchored to the directory this file sits in, and the boards live one level
 # further down in hardware/<project>/.
 **/3dprint/stl/
+**/3dprint/step/
