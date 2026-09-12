@@ -18,7 +18,9 @@
     "vscode": {
       "extensions": [
         "platformio.platformio-ide",
-        "svelte.svelte-vscode"
+        "svelte.svelte-vscode",
+        "anthropic.claude-code",
+        "bernhard-42.ocp-cad-viewer"
       ]
     }
   }

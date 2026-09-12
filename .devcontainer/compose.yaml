@@ -6,8 +6,8 @@ services:
       context: ..
       dockerfile: .devcontainer/Dockerfile
       args:
-        DEV_UID: "1001"
-        DEV_GID: "1001"
+        DEV_UID: "${DEV_UID:-1000}"
+        DEV_GID: "${DEV_GID:-1000}"
         PLATFORMIO_VERSION: "6.1.19"
         UV_VERSION: "0.12.5"
         CLAUDE_CODE_VERSION: "2.1.246"
@@ -17,6 +17,7 @@ services:
     command: sleep infinity
     volumes:
       - ..:/workspace
+      - ssh-state:/home/developer/.ssh
       - platformio-cache:/home/developer/.platformio
       - npm-cache:/home/developer/.npm
       - claude-state:/home/developer/.claude
@@ -38,3 +39,5 @@ volumes:
   platformio-cache:
   npm-cache:
   claude-state:
+  ssh-state:
+  
