@@ -366,7 +366,7 @@ def body(letters: list[list[str]] | None = None) -> Part:
     for x in (0, 1):
         for y in (0, 1):
             holes.append(Pos(6 * ldx * (2 * x - 1), 5.5 * ldy * (2 * y - 1), 0)
-                         * Cylinder(1.5, mask_thickness + 2, align=BOTTOM))
+                         * Cylinder(2, mask_thickness + 2, align=BOTTOM))
     # light sensor
     holes.append(Pos(0, 5.5 * ldy, -diffusor_thickness + 0.4) * Cylinder(5, 5, align=BOTTOM))
     mask -= holes
@@ -449,6 +449,9 @@ def lid() -> Part:
     # make room for the esp32
     esp32 = Box(20, 33, 20, align=BACK_BOTTOM)
     cutters.append(Pos(0, -size_y / 2 + 55, 4) * fillet(esp32.edges(), 2))
+    # and the antenna
+    antenna = Box(30, 90, 20, align=FRONT_BOTTOM)
+    cutters.append(Pos(0, -size_y / 2 + 55 - 2, 8) * fillet(antenna.edges(), 2))
     # and the usb cable
     usb = Box(16, 30, 20, align=BACK_BOTTOM)
     cutters.append(Pos(0, -size_y / 2 + 24, -5) * fillet(usb.edges(), 2))
@@ -456,8 +459,8 @@ def lid() -> Part:
     # cutout for reset buttons
     for x in (-11.8 / 2, 11.8 / 2):
         at = Pos(x, -240 / 2 + 25.6, -0.001)
-        cutters.append(at * cyl(3, 10, chamfer1=-0.4))
-        cutters.append(at * chamfered_box(4, 10, 10, -0.4, edges="bottom", align=FRONT_BOTTOM))
+        cutters.append(at * cyl(3.5, 10, chamfer1=-0.4))
+        cutters.append(at * chamfered_box(5, 10, 10, -0.4, edges="bottom", align=FRONT_BOTTOM))
 
     # pocket for key-hole mounting
     cutters.append(Pos(0, screw_y - head_dia / 2, -1)
@@ -468,7 +471,7 @@ def lid() -> Part:
 
     # reset buttons - a disc on a springy tongue, sitting in the cutouts above
     added: list[Part] = []
-    pin_height = body_height + lid_thickness - pcb_to_diffusor - 3.8 - 2 - 0.2
+    pin_height = body_height + lid_thickness - pcb_to_diffusor - 3.4 - 2
     for x in (-11.8 / 2, 11.8 / 2):
         at = Pos(x, -240 / 2 + 25.6, 0)
         # cylinder pressing on button

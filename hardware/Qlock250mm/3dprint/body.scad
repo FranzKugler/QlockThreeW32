@@ -66,7 +66,7 @@ module body()
                 
                 //corners
                 for(x=[0:1])for(y=[0:1])
-                    translate([6*ldx*(2*x-1),5.5*ldy*(2*y-1),0])cylinder(d=3, h=mask_thickness+2, $fn=32);
+                    translate([6*ldx*(2*x-1),5.5*ldy*(2*y-1),0])cylinder(d=4, h=mask_thickness+2, $fn=32);
                 
                 // light sensor  
                 translate([0,5.5*ldy,-diffusor_thickness+0.4])cylinder(d=10, h=5);
@@ -203,14 +203,16 @@ module lid() {
 
         // make room for the esp32
         translate([0,-size_y/2+55,4])cuboid([20,33,20], rounding=2, anchor=BACK+BOTTOM, $fn=64);
+        // and the antenna
+        translate([0,-size_y/2+55-2,8])cuboid([30,90,20], rounding=2, anchor=FRONT+BOTTOM, $fn=64);
         // and the usb cable
         translate([0,-size_y/2+24,-5])cuboid([16,30,20], rounding=2, anchor=BACK+BOTTOM, $fn=64);
 
         // cutout for reset buttons
         for(x=[-11.8/2,11.8/2]) translate([x,-240/2+25.6,-0.001])
         {
-            cyl(d=6, h=10, chamfer1=-0.4, anchor=BOTTOM, $fn=32);
-            cuboid([4,10,10], chamfer=-0.4, edges=BOTTOM, anchor=FRONT+BOTTOM);
+            cyl(d=7, h=10, chamfer1=-0.4, anchor=BOTTOM, $fn=32);
+            cuboid([5,10,10], chamfer=-0.4, edges=BOTTOM, anchor=FRONT+BOTTOM);
         }
         // text for buttons - commented out for astetics
         //translate([-16,-240/2+36,-1])linear_extrude(height = 1.6)rotate([180,0,0])text("R", halign="center", font="Arial:style=Bold", size=10);
@@ -225,7 +227,7 @@ module lid() {
     for(x=[-11.8/2,11.8/2]) translate([x,-240/2+25.6,0]) 
     {
         // cylinder pressing on button
-        translate([0,0,2])cyl(d=2.4, h=body_height+lid_thickness-pcb_to_diffusor-3.8-2-0.2, rounding1=-0.7, rounding2=0.4, anchor=BOTTOM, $fn=32);
+        translate([0,0,2])cyl(d=2.4, h=body_height+lid_thickness-pcb_to_diffusor-3.4-2, rounding1=-0.7, rounding2=0.4, anchor=BOTTOM, $fn=32);
         // small fingers holding the cylinder
         cuboid([3,12,2], chamfer=0.4, edges=BOTTOM, anchor=FRONT+BOTTOM);
         cyl(d=5, h=2, chamfer1=0.4, anchor=BOTTOM, $fn=32);
@@ -261,10 +263,10 @@ module assembly()
 //assembly();
 //body_test();
 //body_with_diffusor();
-body();
-color("black")translate([0,0,pcb_to_diffusor])rotate([180,0,180])grid(grid_thickness,grid_height);
+//body();
+//color("black")translate([0,0,pcb_to_diffusor])rotate([180,0,180])grid(grid_thickness,grid_height);
 //color("lime")translate([0,0,pcb_to_diffusor+1.6])rotate([180,0,180])import("./stl/board.stl");
 //color("lightblue")translate([0,0,body_height+lid_thickness])rotate([180,0,180])lid();
 //grid(grid_thickness,grid_height);
-//lid();
+lid();
 //translate([0,diffusor_thickness,size_y/2,])rotate([90,0,180])assembly();
