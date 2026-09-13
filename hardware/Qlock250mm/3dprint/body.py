@@ -273,17 +273,21 @@ def grid(gt: float, h: float, ltol: float = 0.0) -> Part:
         for y in (-3.5 * ldy, 3.5 * ldy):
             parts.append(Pos(x, y, 0) * Box(ldx, ldy, 7, align=BOTTOM))
 
+    dz = 1.0   # blinds sit 1mm above the mask
+    di = 1.6   # how far the funnel reaches into the cell
+    blind_z = pcb_to_diffusor - mask_thickness - 3 - dz
     # a cell wall that funnels out towards the mask
-    funnel = Pos(0, 0, 3.001) * chamfered_box(ldx, ldy, 4, 3, edges="top", align=TOP)
+    funnel = Pos(0, 0, 3.001) * chamfered_box(
+        ldx, ldy, 4, grid_thickness / 2 + di, edges="top", align=TOP)
     blind = Box(ldx, ldy, 3, align=BOTTOM) - funnel
     # blinds for letters
     for x in range(11):
         for y in range(10):
-            parts.append(Pos((5 - x) * ldx, (4.5 - y) * ldy, 10) * blind)
+            parts.append(Pos((5 - x) * ldx, (4.5 - y) * ldy, blind_z) * blind)
     # blinds for corner leds
     for x in (-6 * ldx, 6 * ldx):
         for y in (-5.5 * ldy, 5.5 * ldy):
-            parts.append(Pos(x, y, 10) * blind)
+            parts.append(Pos(x, y, blind_z) * blind)
 
     result = parts[0] + parts[1:]
 

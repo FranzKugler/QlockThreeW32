@@ -119,19 +119,22 @@ module grid(gt,h,ltol=0){
             for(x=[-6*ldx, 6*ldx])for(y=[-3.5*ldy, 3.5*ldy]){
                 translate([x,y,0])cuboid([ldx, ldy, 7], anchor=BOTTOM);
             }  
-            // blinds for letters
-            for(x=[0:10]) for(y=[0:9]) translate([(5-x)*ldx,   (4.5-y)*ldy ,10]) 
+            
+            dz = 1;
+            di = 1.6;
+            // blinds for letters, 1mm above mask (dz), 1.6mm into cell (di)
+            for(x=[0:10]) for(y=[0:9]) translate([(5-x)*ldx,   (4.5-y)*ldy ,pcb_to_diffusor-mask_thickness-3-dz]) 
                 difference()
                 {
                     cuboid([ldx, ldy, 3], anchor=BOTTOM);
-                    translate([0,0,3.001])cuboid([ldx, ldy, 4], chamfer=3, edges=TOP, anchor=TOP);
+                    translate([0,0,3.001])cuboid([ldx, ldy, 4], chamfer=grid_thickness/2+di, edges=TOP, anchor=TOP);
                 } 
             // blinds for corner leds
-            for(x=[-6*ldx, 6*ldx]) for(y=[-5.5*ldy, 5.5*ldy]) translate([x, y, 10]) 
+            for(x=[-6*ldx, 6*ldx]) for(y=[-5.5*ldy, 5.5*ldy]) translate([x, y, pcb_to_diffusor-mask_thickness-3-dz]) 
                 difference()
                 {
                     cuboid([ldx, ldy, 3], anchor=BOTTOM);
-                    translate([0,0,3.001])cuboid([ldx, ldy, 4], chamfer=3, edges=TOP, anchor=TOP);
+                    translate([0,0,3.001])cuboid([ldx, ldy, 4], chamfer=grid_thickness/2+di, edges=TOP, anchor=TOP);
                 } 
         }
         // cutout for letter LEDs with capacitors
@@ -259,7 +262,7 @@ module assembly()
 //body_test();
 //body_with_diffusor();
 body();
-//color("black")translate([0,0,pcb_to_diffusor])rotate([180,0,180])grid(grid_thickness,grid_height);
+color("black")translate([0,0,pcb_to_diffusor])rotate([180,0,180])grid(grid_thickness,grid_height);
 //color("lime")translate([0,0,pcb_to_diffusor+1.6])rotate([180,0,180])import("./stl/board.stl");
 //color("lightblue")translate([0,0,body_height+lid_thickness])rotate([180,0,180])lid();
 //grid(grid_thickness,grid_height);
