@@ -88,6 +88,11 @@ export default defineConfig({
     }
   },
   server: {
+    // All interfaces, so the dev server is reachable through the container's
+    // published port and not only from inside it. Nothing more is exposed by
+    // this: compose.yaml binds 5173 to the host's loopback, so from another
+    // machine it still takes an SSH tunnel or VS Code's port forwarding.
+    host: true,
     proxy: Object.fromEntries(
       API_ROUTES.map((route) => [route, 'http://localhost:8080'])
     )

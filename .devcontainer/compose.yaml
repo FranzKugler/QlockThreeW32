@@ -8,6 +8,8 @@ services:
       args:
         DEV_UID: "${DEV_UID:-1000}"
         DEV_GID: "${DEV_GID:-1000}"
+        # qlockthreew32-dev on the host; joined as a supplementary group.
+        SHARED_GID: "${SHARED_GID:-2000}"
         PLATFORMIO_VERSION: "6.1.19"
         UV_VERSION: "0.12.5"
         CLAUDE_CODE_VERSION: "2.1.246"

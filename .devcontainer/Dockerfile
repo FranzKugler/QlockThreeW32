@@ -3,6 +3,10 @@ FROM node:22-bookworm@sha256:8a34c4ab3ea2c5cd194f07e317b2a8f09461d3c8b05c4e34c8c
 
 ARG DEV_UID=1001
 ARG DEV_GID=1001
+# The group franz and hermes share on the host. The repository's directories
+# are setgid to it and its files group-writable, so membership is all a
+# container user needs to edit what the other one wrote - see README.md.
+ARG SHARED_GID=2000
 ARG PLATFORMIO_VERSION=6.1.19
 ARG UV_VERSION=0.12.5
 ARG CLAUDE_CODE_VERSION=2.1.246
@@ -36,7 +40,9 @@ RUN apt-get update \
          usermod --login developer --home /home/developer --move-home --shell /bin/bash --gid "${DEV_GID}" "$old_user"; \
        else \
          useradd --uid "${DEV_UID}" --gid "${DEV_GID}" --create-home --shell /bin/bash developer; \
-       fi
+       fi \
+    && { getent group "${SHARED_GID}" >/dev/null || groupadd --gid "${SHARED_GID}" qlockthreew32-dev; } \
+    && usermod -aG "$(getent group "${SHARED_GID}" | cut -d: -f1)" developer
 
 # uv provides an isolated, pinned PlatformIO installation without touching the
 # system Python. Claude Code is pinned as well so rebuilding the image does not
