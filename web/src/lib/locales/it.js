@@ -15,6 +15,12 @@ export default {
   clockUnreachable: 'Orologio non raggiungibile',
   retry: 'Riprova',
   writeFailed: 'Trasmissione non riuscita',
+  themeLabel: 'Aspetto',
+  themeLight: 'Chiaro',
+  themeDark: 'Scuro',
+  themeAuto: 'Come il sistema',
+  more: 'Altro',
+  navSections: 'Sezioni',
 
   // --- display tab ---
   displayTitle: 'Visualizzazione',
@@ -36,6 +42,9 @@ export default {
 
   // --- colour tab ---
   colorTitle: 'Colore',
+  livePreview: 'Anteprima dal vivo',
+  quickPick: 'Scelta rapida',
+  swatchNames: ['Ambra', 'Rosso', 'Verde', 'Turchese', 'Blu', 'Viola', 'Rosa', 'Bianco'],
   hue: 'Tonalità',
   saturation: 'Saturazione',
   brightness: 'Luminosità',

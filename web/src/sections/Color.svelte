@@ -17,7 +17,8 @@
   import { dict } from '../lib/i18n.svelte.js';
   import { errorText } from '../lib/errors.js';
   import SliderRow from './SliderRow.svelte';
-  import { hsvRgb, css } from '../lib/colour.js';
+  import { hsvRgb, css, ledFor } from '../lib/colour.js';
+  import { darkTheme } from '../lib/theme.svelte.js';
 
   // Aliased: a local binding called `state` would turn every `$state(...)` in
   // this component into a store subscription instead of the rune, and the
@@ -164,7 +165,6 @@
   // back into the slider that caused it.
   let applying = false;
 
-  // Drives both the wheel and the preview square, so the two stay the same size.
   const WHEEL_SIZE = 200;
 
   // The wheel picks hue and saturation only. Brightness is a separate value in
@@ -209,6 +209,34 @@
     sendColour();
   }
 
+  /*
+   * Quick picks: seven colours and white, one tap each. White is saturation
+   * zero; its hue is left as it was, since below LIT_MIN_SAT nothing shows it.
+   * The names are in the locales (t.swatchNames), in this order.
+   */
+  const SWATCHES = [
+    { hue: 32, sat: 100 },
+    { hue: 0, sat: 100 },
+    { hue: 120, sat: 100 },
+    { hue: 180, sat: 100 },
+    { hue: 230, sat: 100 },
+    { hue: 275, sat: 100 },
+    { hue: 325, sat: 100 },
+    { hue: null, sat: 0 }
+  ];
+
+  const isPicked = (swatch) =>
+    swatch.hue === null
+      ? clock.sat < LIT_MIN_SAT
+      : clock.hue === swatch.hue && clock.sat === swatch.sat;
+
+  function pick(swatch) {
+    if (swatch.hue !== null) clock.hue = swatch.hue;
+    clock.sat = swatch.sat;
+    syncWheel();
+    sendColour();
+  }
+
   const HUE_TRACK =
     'linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%)';
 
@@ -240,9 +268,14 @@
    */
   const LIT_MIN_SAT = 20;
 
-  const litRgb = $derived(
-    clock.sat < LIT_MIN_SAT ? [255, 255, 255] : hsvRgb(clock.hue, 100, 100)
-  );
+  /*
+   * The face follows the theme: black in the dark one, white in the light
+   * one, which is what the real panel is. White letters on a white face would
+   * vanish, so for a white clock the light face is tinted grey instead - the
+   * letters then carry a glow and a hairline edge, see app.css.
+   */
+  const white = $derived(clock.sat < LIT_MIN_SAT);
+  const litRgb = $derived(white ? [255, 255, 255] : ledFor(clock.hue, darkTheme()));
 
   const ledColor = $derived(css(litRgb));
 
@@ -271,21 +304,20 @@
   );
 </script>
 
-<section class="card">
-  <h2>{t.colorTitle}</h2>
-
-  <div class="picker">
-    <div class="wheel" use:wheel></div>
-
-    <!--
-      The real face, not a mock-up of one: the letters are the panel of the
-      language that is running and the lit ones are read off the clock's frame
-      buffer. What is on screen here is what is on the wall, a wrong render
-      included - which is the point of not rebuilding the grammar in JavaScript.
-    -->
+<div class="colour-layout">
+  <!--
+    The real face, not a mock-up of one: the letters are the panel of the
+    language that is running and the lit ones are read off the clock's frame
+    buffer. What is on screen here is what is on the wall, a wrong render
+    included - which is the point of not rebuilding the grammar in JavaScript.
+  -->
+  <section class="face-col">
+    <h2 class="col-label">{t.livePreview}</h2>
     <div
       class="preview"
-      style="--led: {ledColor}; --size: {WHEEL_SIZE}px"
+      class:dark-face={darkTheme()}
+      class:white-face={white && !darkTheme()}
+      style="--led: {ledColor}"
       role="img"
       aria-label={panel?.text || t.colorTitle}
     >
@@ -307,120 +339,148 @@
         {/each}
       </div>
     </div>
-  </div>
+    {#if panel?.text}
+      <p class="face-caption">{panel.text}</p>
+    {/if}
+  </section>
 
-  <SliderRow
-    id="hue"
-    label={t.hue}
-    unit="°"
-    min={0}
-    max={359}
-    stepSize={2}
-    wrap
-    bind:value={clock.hue}
-    track={HUE_TRACK}
-    onchange={onWheelValueChange}
-  />
+  <div class="controls-col">
+    <section class="card">
+      <h2>{t.colorTitle}</h2>
 
-  <SliderRow
-    id="sat"
-    label={t.saturation}
-    unit="%"
-    bind:value={clock.sat}
-    track={satTrack}
-    onchange={onWheelValueChange}
-  />
+      <!-- Wheel or sliders: both set the same hue and saturation, and each
+           follows the other. Brightness has no place on the wheel. -->
+      <div class="picker">
+        <div class="wheel" use:wheel></div>
 
-  <!--
-    Two meanings, one control. With the automatic off it is the brightness.
-    With it on it is "at this light, I want this much": the clock keeps the
-    pair and fits its line again through everything it has been told. Which is
-    the only way it can ever learn anything - nudging the slider is the one
-    signal a user gives about whether the automatic got it right, so that nudge
-    has to be the lesson. There is deliberately nothing to press afterwards.
-  -->
-  {#if autoActive}
-    <SliderRow
-      id="lum"
-      label={t.brightness}
-      unit="%"
-      min={autoMin}
-      max={autoMax}
-      bind:value={autoLum}
-      track={lumTrack}
-      onchange={nudge}
-    />
-  {:else}
-    <SliderRow
-      id="lum"
-      label={t.brightness}
-      unit="%"
-      bind:value={clock.lum}
-      track={lumTrack}
-      onchange={sendBrightness}
-    />
-  {/if}
-</section>
-
-<!--
-  Only shown when the clock has a light sensor. Most do not: the firmware is
-  the same for every build of the clock and the sensor is an addition, so a
-  switch that cannot do anything would be worse than no switch at all.
--->
-{#if sensor?.present}
-  <section class="card">
-    <h2>{t.automatic}</h2>
-
-    <div class="field">
-      <label for="autoLum">{t.autoBrightness}</label>
-      <span class="switch">
-        <input
-          id="autoLum"
-          type="checkbox"
-          bind:checked={clock.automaticLum}
-          onchange={() => api.setAutoLuminance(clock.automaticLum)}
-        />
-        <span></span>
-      </span>
-    </div>
-
-    <div class="field">
-      <span class="key">{t.measured}</span>
-      <span>
-        {#if sensor.available}
-          {sensor.lux.toFixed(1)} lx
-          <!-- The unsmoothed reading beside it: moving the sensor around
-               behind the panel is only possible with a number that reacts. -->
-          <small class="raw">({sensor.raw.toFixed(1)} lx)</small>
-        {:else}
-          {t.loadingShort}
-        {/if}
-      </span>
-    </div>
-
-    {#if hasCurve}
-      <div class="field">
-        <span class="key">{t.calibration}</span>
-        <span>{t.calTaught(sensor.taught ?? 0)}</span>
+        <div class="swatches" role="group" aria-label={t.quickPick}>
+          {#each SWATCHES as swatch, i (i)}
+            <button
+              type="button"
+              class="swatch-button"
+              aria-label={t.swatchNames[i]}
+              title={t.swatchNames[i]}
+              aria-pressed={isPicked(swatch)}
+              style="background: {swatch.hue === null ? '#fff' : css(hsvRgb(swatch.hue, 90, 95))}"
+              onclick={() => pick(swatch)}
+            ></button>
+          {/each}
+        </div>
       </div>
 
-      {#if calibrationError}
-        <p class="hint error">{errorText(t, calibrationError, '')}</p>
+      <SliderRow
+        id="hue"
+        label={t.hue}
+        unit="°"
+        min={0}
+        max={359}
+        stepSize={2}
+        wrap
+        bind:value={clock.hue}
+        track={HUE_TRACK}
+        onchange={onWheelValueChange}
+      />
+
+      <SliderRow
+        id="sat"
+        label={t.saturation}
+        unit="%"
+        bind:value={clock.sat}
+        track={satTrack}
+        onchange={onWheelValueChange}
+      />
+
+      <!--
+        Two meanings, one control. With the automatic off it is the brightness.
+        With it on it is "at this light, I want this much": the clock keeps the
+        pair and fits its line again through everything it has been told. Which
+        is the only way it can ever learn anything - nudging the slider is the
+        one signal a user gives about whether the automatic got it right, so
+        that nudge has to be the lesson. There is deliberately nothing to press
+        afterwards.
+      -->
+      {#if autoActive}
+        <SliderRow
+          id="lum"
+          label={t.brightness}
+          unit="%"
+          min={autoMin}
+          max={autoMax}
+          bind:value={autoLum}
+          track={lumTrack}
+          onchange={nudge}
+        />
+        <p class="hint">{t.calHint}</p>
+      {:else}
+        <SliderRow
+          id="lum"
+          label={t.brightness}
+          unit="%"
+          bind:value={clock.lum}
+          track={lumTrack}
+          onchange={sendBrightness}
+        />
       {/if}
+    </section>
 
-      <p class="hint">{t.calHint}</p>
+    <!--
+      Only shown when the clock has a light sensor. Most do not: the firmware is
+      the same for every build of the clock and the sensor is an addition, so a
+      switch that cannot do anything would be worse than no switch at all.
+    -->
+    {#if sensor?.present}
+      <section class="card">
+        <div class="card-head">
+          <h2><label for="autoLum">{t.automatic}</label></h2>
+          <span class="switch">
+            <input
+              id="autoLum"
+              type="checkbox"
+              bind:checked={clock.automaticLum}
+              onchange={() => api.setAutoLuminance(clock.automaticLum)}
+            />
+            <span></span>
+          </span>
+        </div>
 
-      <button type="button" class="secondary" onclick={resetCurve}>{t.calReset}</button>
+        <div class="tiles">
+          <div class="tile">
+            <span class="tile-key">{t.measured}</span>
+            {#if sensor.available}
+              <span class="tile-value">{sensor.lux.toFixed(1)} <small>lx</small></span>
+              <!-- The unsmoothed reading beside it: moving the sensor around
+                   behind the panel is only possible with a number that reacts. -->
+              <span class="tile-sub">{sensor.raw.toFixed(1)} lx</span>
+            {:else}
+              <span class="tile-value">…</span>
+            {/if}
+          </div>
+          {#if hasCurve}
+            <div class="tile">
+              <span class="tile-key">{t.calibration}</span>
+              <span class="tile-value">{sensor.taught ?? 0}</span>
+              <span class="tile-sub">{t.calTaught(sensor.taught ?? 0)}</span>
+            </div>
+          {/if}
+        </div>
+
+        {#if calibrationError}
+          <p class="hint error">{errorText(t, calibrationError, '')}</p>
+        {/if}
+
+        <p class="hint">{t.ldrHint}</p>
+
+        <div class="card-actions">
+          {#if hasCurve}
+            <button type="button" class="secondary" onclick={resetCurve}>{t.calReset}</button>
+          {/if}
+        </div>
+      </section>
     {/if}
-
-    <p class="hint">{t.ldrHint}</p>
-  </section>
-{/if}
+  </div>
+</div>
 
 <style>
-  .raw {
-    opacity: 0.6;
-  }
   .error {
     color: var(--danger, #c0392b);
   }

@@ -351,6 +351,23 @@
     !row.dir ? bytes(row.size) : store.unit === 'entries' ? t.fsKeys(row.size) : '';
 </script>
 
+{#snippet chevron()}
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+{/snippet}
+
+<!-- A folder or a file, drawn rather than spelled: the names are the text. -->
+{#snippet icon(dir)}
+  <svg class="kind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    {#if dir}
+      <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4L11 8h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />
+    {:else}
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5" />
+    {/if}
+  </svg>
+{/snippet}
+
 <svelte:window onkeydown={onWindowKey} onclick={closeOnOutside} onscroll={closeOnOutside} />
 
 <p class="hint">{hint}</p>
@@ -361,7 +378,7 @@
          to what the sentence just said, and a restart button anywhere else on
          this page would be an invitation rather than a remedy. -->
     {#if onRestart}
-      <button type="button" class="restart" onclick={restart} disabled={restarting}>
+      <button type="button" class="secondary restart" onclick={restart} disabled={restarting}>
         {restarting ? t.fsRestarting : t.fsRestart}
       </button>
     {/if}
@@ -383,13 +400,13 @@
 {#if store.canUpload || store.canMkdir}
   <div class="actions">
     {#if store.canUpload}
-      <button type="button" onclick={() => picker.click()} disabled={progress !== null}>
+      <button type="button" class="secondary" onclick={() => picker.click()} disabled={progress !== null}>
         {progress === null ? t.fsUpload : t.fsUploading(progress)}
       </button>
       <input type="file" bind:this={picker} onchange={upload} hidden />
     {/if}
     {#if store.canMkdir}
-      <button type="button" onclick={() => (creating = '')} disabled={creating !== null}>
+      <button type="button" class="secondary" onclick={() => (creating = '')} disabled={creating !== null}>
         {t.fsNewFolder}
       </button>
     {/if}
@@ -402,8 +419,8 @@
       <!-- svelte-ignore a11y_autofocus -->
       <input type="text" bind:value={creating} placeholder={t.fsFolderName} autofocus
              onkeydown={(e) => e.key === 'Enter' && createFolder()} />
-      <button type="button" onclick={createFolder}>{t.fsSave}</button>
-      <button type="button" onclick={() => (creating = null)}>{t.fsCancel}</button>
+      <button type="button" class="primary" onclick={createFolder}>{t.fsSave}</button>
+      <button type="button" class="secondary" onclick={() => (creating = null)}>{t.fsCancel}</button>
     </div>
   {/if}
 {/if}
@@ -411,7 +428,8 @@
 <div class="tree" role="tree">
   <div class="row" class:here={target === '/'} role="treeitem" aria-selected={target === '/'}>
     <button type="button" class="name" onclick={() => (target = '/')}>
-      <span class="twist">▾</span><span class="folder">{t.fsRoot}</span>
+      <span class="twist open">{@render chevron()}</span>
+      {@render icon(true)}<span class="folder">{t.fsRoot}</span>
     </button>
   </div>
 
@@ -430,11 +448,11 @@
            onkeydown={(e) => onKey(e, row)}>
         {#if row.dir}
           <button type="button" class="name" onclick={() => toggle(row.path)}>
-            <span class="twist">{open[row.path] ? '▾' : '▸'}</span>
-            <span class="folder">{row.name}</span>
+            <span class="twist" class:open={open[row.path]}>{@render chevron()}</span>
+            {@render icon(true)}<span class="folder">{row.name}</span>
           </button>
         {:else}
-          <span class="name file"><span class="twist"></span>{row.name}</span>
+          <span class="name file"><span class="twist"></span>{@render icon(false)}{row.name}</span>
         {/if}
         <span class="size">{sizeOf(row)}</span>
       </div>
@@ -491,8 +509,8 @@
     </div>
     <textarea bind:value={editing.text} spellcheck="false" rows="18"></textarea>
     <div class="actions">
-      <button type="button" onclick={save} disabled={editing.saving}>{t.fsSave}</button>
-      <button type="button" onclick={() => (editing = null)}>{t.fsCancel}</button>
+      <button type="button" class="primary" onclick={save} disabled={editing.saving}>{t.fsSave}</button>
+      <button type="button" class="secondary" onclick={() => (editing = null)}>{t.fsCancel}</button>
     </div>
   </div>
 {/if}
@@ -500,9 +518,9 @@
 <style>
   .bar {
     flex: 1;
-    height: 8px;
+    height: 6px;
     margin-left: 0.75rem;
-    border-radius: 4px;
+    border-radius: 999px;
     background: var(--border);
     overflow: hidden;
   }
@@ -521,30 +539,35 @@
     margin: 0.75rem 0;
   }
 
+  /* The folder the buttons act on, as a small tag beside them. */
   .target {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.8rem;
     color: var(--muted);
+    background: var(--surface-2);
+    border-radius: 6px;
+    padding: 0.2rem 0.5rem;
   }
 
   .tree {
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--bg);
-    padding: 0.35rem 0.5rem;
+    border-radius: 12px;
+    background: var(--surface-2);
+    padding: 0.35rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.82rem;
+    font-size: 0.85rem;
     /* A deep tree or a long name scrolls here rather than widening the page. */
     overflow-x: auto;
   }
 
+  /* A row to tap: 36 px with a mouse, 44 px under a finger, where the long
+     press for the menu has to land on it too. */
   .row {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.15rem 0;
-    padding-left: calc(var(--depth, 0) * 1.1rem);
-    border-radius: 4px;
+    min-height: 2.25rem;
+    padding: 0 0.6rem 0 calc(0.35rem + var(--depth, 0) * 1.25rem);
+    border-radius: 8px;
     /* A long press must open the menu, not select the row's text. */
     -webkit-user-select: none;
     user-select: none;
@@ -557,8 +580,18 @@
     outline-offset: -2px;
   }
 
+  @media (pointer: coarse) {
+    .row {
+      min-height: 2.75rem;
+    }
+  }
+
+  .row:hover {
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+  }
+
   .row.here {
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
   }
 
   .row.busy {
@@ -586,6 +619,7 @@
     text-align: left;
     cursor: pointer;
     white-space: nowrap;
+    min-height: inherit;
   }
 
   .name.file {
@@ -593,14 +627,42 @@
   }
 
   .twist {
-    display: inline-block;
-    width: 1em;
+    display: inline-grid;
+    place-items: center;
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    color: var(--muted);
+  }
+
+  .twist svg {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .twist.open svg {
+    transform: rotate(90deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .twist svg {
+      transition: transform 0.15s;
+    }
+  }
+
+  .kind {
+    width: 1.05rem;
+    height: 1.05rem;
     flex: none;
     color: var(--muted);
   }
 
   .folder {
     font-weight: 600;
+  }
+
+  .row.here .kind {
+    color: var(--accent);
   }
 
   .size {
@@ -619,9 +681,9 @@
     min-width: 11rem;
     display: flex;
     flex-direction: column;
-    padding: 0.25rem;
+    padding: 0.3rem;
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: 12px;
     background: var(--surface);
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
   }
@@ -648,10 +710,11 @@
     text-align: left;
     background: none;
     border: none;
-    border-radius: 4px;
-    padding: 0.35rem 0.5rem;
+    border-radius: 8px;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.65rem;
     font: inherit;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     color: inherit;
     text-decoration: none;
     cursor: pointer;
@@ -698,9 +761,19 @@
     color: var(--danger);
   }
 
+  .editor textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
   .editor textarea {
     width: 100%;
     box-sizing: border-box;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--text);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.8rem;
     line-height: 1.45;
@@ -714,7 +787,8 @@
     /* Inline with the warning it answers, so it reads as part of the sentence
        rather than as a control that happens to sit nearby. */
     margin-left: 0.5rem;
-    padding: 0.15rem 0.6rem;
+    min-height: 0;
+    padding: 0.15rem 0.7rem;
     font-size: 0.78rem;
     vertical-align: baseline;
   }
@@ -724,13 +798,6 @@
   }
 
   .hint.warn {
-    /* Not a token: amber is wanted in both themes and is legible on both. */
-    color: #b26a00;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .hint.warn {
-      color: #e0a350;
-    }
+    color: var(--warn);
   }
 </style>

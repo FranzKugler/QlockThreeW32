@@ -14,6 +14,10 @@
   import { status } from './lib/status.svelte.js';
   import { dict, setLanguage, setLanguageList } from './lib/i18n.svelte.js';
   import { appName, setAppName } from './lib/appname.svelte.js';
+  import { setAccent } from './lib/theme.svelte.js';
+  import ThemeSwitch from './lib/ThemeSwitch.svelte';
+  import StatusChips from './lib/StatusChips.svelte';
+  import { ICONS } from './lib/icons.js';
   import Display from './sections/Display.svelte';
   import Color from './sections/Color.svelte';
   import Timezone from './sections/Timezone.svelte';
@@ -39,12 +43,18 @@
   // away rather than being offered against endpoints that refuse them.
   let expert = $state({ enrolled: false, unlocked: false, grace: 0, lockedOut: false });
 
-  // Only relevant on narrow screens, where the tab row collapses into a menu.
+  // The "more" menu holding the tabs behind the lock. There are never more
+  // than four open tabs plus that one button, which is what a phone's bottom
+  // bar holds without labels getting cramped - and the desktop row uses the
+  // same split, so the two layouts never disagree about where a tab lives.
   let menuOpen = $state(false);
   let navEl = $state(null);
 
   const t = $derived(dict());
-  const tabIds = $derived(expert.unlocked ? ALL_TABS : ALL_TABS.slice(0, OPEN_TABS));
+  const primaryTabs = ALL_TABS.slice(0, OPEN_TABS);
+  const moreTabs = $derived(expert.unlocked ? ALL_TABS.slice(OPEN_TABS) : []);
+  // Decorative: the clock's own letter grid, three by three, lit in the accent.
+  const LOGO = [1, 0, 1, 0, 1, 0, 1, 1, 0];
   const labelOf = (id) => t.tabs[ALL_TABS.indexOf(id)];
   // Two screens are reachable by address as well as - in one case - by chip.
   // #expert has no chip at all, on purpose. #luminance has one once the clock
@@ -52,10 +62,6 @@
   // brightness screen is read-only then, which is what somebody wants when the
   // automatic feels wrong and they have no password to hand.
   const HASH_SCREENS = { '#expert': 'expert', '#luminance': 'luminance' };
-  const HASH_TITLES = $derived({ expert: t.expertTitle, luminance: t.lumTitle });
-  // The chip wins when there is one, or the tab would carry a heading that
-  // does not match the chip the reader just clicked.
-  const activeLabel = $derived(tabIds.includes(active) ? labelOf(active) : HASH_TITLES[active]);
 
   function select(id) {
     active = id;
@@ -122,6 +128,12 @@
     if (clock?.hostname) setAppName(clock.hostname);
   });
 
+  // The page takes the clock's colour as its accent, live while the colour
+  // tab is being dragged - see accentFor() in lib/colour.js.
+  $effect(() => {
+    if (clock) setAccent(clock.hue, clock.sat);
+  });
+
   async function load() {
     loadError = null;
     try {
@@ -154,6 +166,22 @@
   });
 </script>
 
+{#snippet icon(id)}
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d={ICONS[id]} />
+  </svg>
+{/snippet}
+
 <svelte:window
   onkeydown={onWindowKeydown}
   onpointerdown={onWindowPointerdown}
@@ -162,41 +190,90 @@
 
 <div class="app">
   <!--
-    The nav sits inside the header so that a narrow screen can lay the two out
-    as one bar - title left, menu button right - instead of stacking them.
+    On a narrow screen the nav leaves the header and becomes a bar along the
+    bottom edge (see app.css); it stays in the header in the markup so the tab
+    order is the same either way.
   -->
   <header>
-    <h1>{appName()}</h1>
+    <div class="titlebar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          {#each LOGO as lit, i (i)}<i class:on={lit}></i>{/each}
+        </span>
+        <h1>{appName()}</h1>
+      </div>
+      {#if clock}
+        <StatusChips {clock} />
+      {/if}
+      <ThemeSwitch />
+    </div>
 
     {#if clock}
-      <nav bind:this={navEl} class:open={menuOpen}>
-        <!-- Shown instead of the row when the viewport is too narrow for it. -->
-        <button
-          type="button"
-          class="menu-toggle"
-          aria-expanded={menuOpen}
-          aria-controls="tabs"
-          onclick={() => (menuOpen = !menuOpen)}
-        >
-          <span class="burger" aria-hidden="true"></span>
-          <span>{activeLabel}</span>
-        </button>
-
-        <div class="tabs" id="tabs">
-          {#each tabIds as id (id)}
+      <nav bind:this={navEl} aria-label={t.navSections}>
+        <div class="tabs">
+          {#each primaryTabs as id (id)}
             <button
               type="button"
               aria-current={active === id ? 'page' : undefined}
               onclick={() => select(id)}
             >
-              {labelOf(id)}
+              {@render icon(id)}
+              <span>{labelOf(id)}</span>
             </button>
           {/each}
+
+          <!-- The expert tabs are tabs of their own in the row, as they always
+               were. Only on a phone, where the bottom bar has room for five,
+               do they fold into "more" below instead. -->
+          {#each moreTabs as id (id)}
+            <button
+              type="button"
+              class="expert-tab"
+              aria-current={active === id ? 'page' : undefined}
+              onclick={() => select(id)}
+            >
+              {@render icon(id)}
+              <span>{labelOf(id)}</span>
+            </button>
+          {/each}
+
+          {#if moreTabs.length}
+            <div class="more">
+              <button
+                type="button"
+                aria-expanded={menuOpen}
+                aria-controls="more-menu"
+                aria-current={moreTabs.includes(active) ? 'page' : undefined}
+                onclick={() => (menuOpen = !menuOpen)}
+              >
+                {@render icon('more')}
+                <span>{t.more}</span>
+              </button>
+
+              {#if menuOpen}
+                <div class="more-menu" id="more-menu">
+                  {#each moreTabs as id (id)}
+                    <button
+                      type="button"
+                      aria-current={active === id ? 'page' : undefined}
+                      onclick={() => select(id)}
+                    >
+                      {@render icon(id)}
+                      <span>{labelOf(id)}</span>
+                    </button>
+                  {/each}
+                </div>
+              {/if}
+            </div>
+          {/if}
         </div>
       </nav>
     {/if}
   </header>
 
+  <!-- Two columns of cards on most tabs; the expert screen and the
+       brightness workbench keep the old single-column measure. -->
+  <main class:narrow={active === 'expert' || active === 'luminance'}>
   {#if clock}
     {#if status.error}
       <p class="banner">{t.writeFailed} — {status.error}</p>
@@ -232,4 +309,5 @@
   {:else}
     <p class="centered">{t.loading}</p>
   {/if}
+  </main>
 </div>

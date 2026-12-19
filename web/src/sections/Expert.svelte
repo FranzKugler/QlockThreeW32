@@ -80,7 +80,7 @@
   {#if expert.unlocked}
     <p class="hint">{t.expertUnlocked}</p>
     <div class="actions">
-      <button type="button" disabled={busy} onclick={lock}>{t.expertLock}</button>
+      <button type="button" class="secondary" disabled={busy} onclick={lock}>{t.expertLock}</button>
     </div>
   {:else}
     <p class="hint">{expert.enrolled ? t.expertEnterHint : t.expertSetHint}</p>
@@ -100,6 +100,7 @@
     <div class="actions">
       <button
         type="button"
+        class="primary"
         disabled={busy || expert.lockedOut || password.length < MIN_LENGTH}
         onclick={submit}
       >
@@ -131,7 +132,7 @@
     <h2>{t.expertForgotten}</h2>
     <p class="hint">{t.expertResetHint(graceText)}</p>
     <div class="actions">
-      <button type="button" class="danger" disabled={busy} onclick={clearPassword}>
+      <button type="button" class="secondary danger" disabled={busy} onclick={clearPassword}>
         {t.expertReset}
       </button>
     </div>
@@ -145,7 +146,8 @@
     margin-top: 0.75rem;
   }
 
-  .danger {
+  .danger,
+  .danger:hover:not(:disabled) {
     border-color: var(--danger);
     color: var(--danger);
   }

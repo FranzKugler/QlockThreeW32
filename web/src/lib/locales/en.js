@@ -15,6 +15,12 @@ export default {
   clockUnreachable: 'Clock not reachable',
   retry: 'Try again',
   writeFailed: 'Could not send the change',
+  themeLabel: 'Appearance',
+  themeLight: 'Light',
+  themeDark: 'Dark',
+  themeAuto: 'Match system',
+  more: 'More',
+  navSections: 'Sections',
 
   // --- display tab ---
   displayTitle: 'Display',
@@ -36,6 +42,9 @@ export default {
 
   // --- colour tab ---
   colorTitle: 'Colour',
+  livePreview: 'Live preview',
+  quickPick: 'Quick pick',
+  swatchNames: ['Amber', 'Red', 'Green', 'Turquoise', 'Blue', 'Violet', 'Pink', 'White'],
   hue: 'Hue',
   saturation: 'Saturation',
   brightness: 'Brightness',

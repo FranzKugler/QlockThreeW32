@@ -38,12 +38,12 @@
 <section class="card">
   <h2>{t.storageTitle}</h2>
 
-  <div class="store-tabs" role="tablist" aria-label={t.storageTitle}>
-    <button type="button" role="tab" class:on={which === 'littlefs'}
+  <div class="segmented store-switch" role="tablist" aria-label={t.storageTitle}>
+    <button type="button" role="tab"
             aria-selected={which === 'littlefs'} onclick={() => (which = 'littlefs')}>
       {t.storageFs}
     </button>
-    <button type="button" role="tab" class:on={which === 'nvs'}
+    <button type="button" role="tab"
             aria-selected={which === 'nvs'} onclick={() => (which = 'nvs')}>
       {t.storageNvs}
     </button>
@@ -61,51 +61,19 @@
 
 <style>
   /*
-   * NOT `.switch`: app.css already gives that name to the on/off toggle, with
-   * a fixed `width: 2.6rem; height: 1.5rem`. Svelte's scoping adds a class, it
-   * does not stop the global rule matching too - so the row inherited a 24 px
-   * height it never asked for, the labels overflowed it, and the underline
-   * came out through the middle of the word. Any class name here has to be one
-   * app.css does not already use.
+   * The page's segmented control (app.css), as tabs. NOT `.switch`: app.css
+   * gives that name to the on/off toggle with a fixed height, and Svelte's
+   * scoping does not stop a global rule matching too.
    *
-   * Underlined tabs, the same idiom as the tab row at the top of the page.
-   * A segmented control was tried first and read badly: two greys on a third
-   * grey, with the selected one told apart only by a faint shadow. Tabs say
-   * "these are two views of one thing" without needing contrast to carry the
-   * whole message, and the page already teaches the gesture once.
+   * Underlined tabs were used here once, after a segmented control had read
+   * badly - two greys on a third grey, the selected one told apart only by a
+   * faint shadow. The control in app.css marks the selected half in the
+   * accent and in bold as well, which is what that one lacked, and the tab
+   * row at the top of the page is now the same pill shape, so this matches
+   * it rather than standing apart from it.
    */
-  .store-tabs {
-    display: flex;
-    gap: 0.25rem;
-    margin: 0 0 1rem;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .store-tabs button {
-    appearance: none;
-    background: none;
-    border: none;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-    padding: 0.5rem 0.9rem;
-    font: inherit;
-    font-size: 0.9rem;
-    color: var(--muted);
-    cursor: pointer;
-  }
-
-  .store-tabs button:hover {
-    color: var(--text);
-  }
-
-  .store-tabs button.on {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-    font-weight: 600;
-  }
-
-  .store-tabs button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
+  .store-switch {
+    max-width: 24rem;
+    margin-bottom: 1rem;
   }
 </style>

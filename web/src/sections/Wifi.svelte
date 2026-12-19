@@ -135,12 +135,15 @@
   });
 </script>
 
+<div class="tab-cols">
+<div>
 <section class="card">
   <h2>{t.connection}</h2>
 
   {#if statusError}
     <p class="banner">{t.statusUnavailable} — {statusError}</p>
   {:else if status}
+    <div class="kv">
     <div class="field"><span class="key">{t.network}</span><span>{status.ssid || '—'}</span></div>
     <div class="field"><span class="key">{t.address}</span><span>{status.ip}</span></div>
     <div class="field">
@@ -149,6 +152,7 @@
     </div>
     <div class="field"><span class="key">{t.hostname}</span><span>{status.hostname}.local</span></div>
     <div class="field"><span class="key">{t.mac}</span><span>{status.mac}</span></div>
+    </div>
 
     {#if status.error}
       <p class="banner">{errorText(t, status.error, status.errorDetail)}</p>
@@ -190,6 +194,9 @@
   <p class="hint">{t.hostnameHint()}</p>
 </section>
 
+</div>
+
+<div>
 <section class="card">
   <h2>{t.availableNetworks}</h2>
   <NetworkList poll={api.fetchWifiScan} bind:selected busy={connecting} />
@@ -225,3 +232,5 @@
 
   <p class="hint">{t.wifiHint(status?.hostname ?? 'QlockThreeW32')}</p>
 </section>
+</div>
+</div>

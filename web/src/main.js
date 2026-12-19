@@ -8,6 +8,8 @@
  * @updated  15.8.2026
  */
 import './app.css';
+// First, so <html> carries the chosen theme before anything is drawn.
+import './lib/theme.svelte.js';
 import { mount } from 'svelte';
 import App from './App.svelte';
 

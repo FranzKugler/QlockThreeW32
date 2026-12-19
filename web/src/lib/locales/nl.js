@@ -15,6 +15,12 @@ export default {
   clockUnreachable: 'Klok niet bereikbaar',
   retry: 'Opnieuw proberen',
   writeFailed: 'Verzenden mislukt',
+  themeLabel: 'Weergave',
+  themeLight: 'Licht',
+  themeDark: 'Donker',
+  themeAuto: 'Zoals het systeem',
+  more: 'Meer',
+  navSections: 'Onderdelen',
 
   // --- display tab ---
   displayTitle: 'Weergave',
@@ -36,6 +42,9 @@ export default {
 
   // --- colour tab ---
   colorTitle: 'Kleur',
+  livePreview: 'Live-voorbeeld',
+  quickPick: 'Snelkeuze',
+  swatchNames: ['Amber', 'Rood', 'Groen', 'Turquoise', 'Blauw', 'Violet', 'Roze', 'Wit'],
   hue: 'Kleurtoon',
   saturation: 'Verzadiging',
   brightness: 'Helderheid',

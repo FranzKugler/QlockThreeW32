@@ -10,30 +10,42 @@
  * @updated  15.8.2026
  */
 :root {
-  --bg: #f4f5f7;
+  /* Light is the default, and the theme switch (lib/theme.svelte.js) writes
+     data-theme="light" or "dark" on <html> - it resolves "follow the system"
+     itself, so there is exactly one dark block below and no media query to
+     keep in step with it. */
+  color-scheme: light;
+  --bg: #f3f2ef;
   --surface: #ffffff;
-  --text: #1c1f23;
-  --muted: #6b7280;
-  --border: #d9dce1;
+  --surface-2: #e9e8e4;
+  --text: #1b1d21;
+  --muted: #5b616b;
+  --border: #dcdad5;
+  /* Overwritten at run time with the clock's own colour, see accentFor() in
+     lib/colour.js. This value only shows until the settings arrive. */
   --accent: #3b6ea5;
   --accent-text: #ffffff;
+  --warn: #b26a00;
   --danger: #b3261e;
   --danger-bg: #fdecea;
-  --radius: 10px;
+  --radius: 12px;
+  /* One height for every pill in the header: status chips and theme switch. */
+  --chip-height: 2.25rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #16181c;
-    --surface: #1f2228;
-    --text: #e6e8eb;
-    --muted: #9aa1ab;
-    --border: #343941;
-    --accent: #6ea8dc;
-    --accent-text: #10131a;
-    --danger: #f2b8b5;
-    --danger-bg: #3b1f1d;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1114;
+  --surface: #181b20;
+  --surface-2: #1f2329;
+  --text: #e9ebee;
+  --muted: #9aa1ab;
+  --border: #2b3038;
+  --accent: #6ea8dc;
+  --accent-text: #10131a;
+  --warn: #e0a350;
+  --danger: #f2b8b5;
+  --danger-bg: #3b1f1d;
 }
 
 * {
@@ -48,7 +60,9 @@ body {
 }
 
 .app {
-  max-width: 46rem;
+  /* Wide enough for two columns of cards. The expert screen and the
+     brightness workbench keep the old measure through .narrow. */
+  max-width: 64rem;
   margin: 0 auto;
   padding: 1rem;
 }
@@ -70,33 +84,96 @@ header {
   padding-bottom: 1.25rem;
 }
 
-header h1 {
+/* The old single-column measure, for screens that are one column anyway. */
+.narrow {
+  max-width: 46rem;
+}
+
+/* Name left, status and theme switch right; wraps on a narrow window. */
+.titlebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
   margin: 0.25rem 0 1rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+header h1 {
+  margin: 0;
   font-size: 1.35rem;
-  letter-spacing: 0.02em;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+/* The setup portal's header is the title alone, with no titlebar around it. */
+header > h1 {
+  margin: 0.25rem 0 1rem;
+}
+
+/* The clock's letter grid in miniature, lit in the accent. Decorative. */
+.logo {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0.35rem;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.logo i {
+  border-radius: 1px;
+  background: var(--border);
+}
+
+.logo i.on {
+  background: var(--accent);
 }
 
 /* ---------- tabs ---------- */
 
-nav {
-  border-bottom: 1px solid var(--border);
-}
-
+/*
+ * One pill row: the four open tabs and, once the clock is unlocked, "more"
+ * holding the four behind the lock. Never more than five buttons, so the row
+ * fits on one line in every language without wrapping.
+ */
 .tabs {
-  display: flex;
+  display: inline-flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
 }
 
 .tabs button {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
   border: none;
+  border-radius: 10px;
   background: none;
   color: var(--muted);
   font: inherit;
-  padding: 0.6rem 0.9rem;
+  font-weight: 500;
   cursor: pointer;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  transition: background-color 0.15s, color 0.15s;
 }
 
 .tabs button:hover {
@@ -104,160 +181,141 @@ nav {
 }
 
 .tabs button[aria-current="page"] {
+  background: var(--surface);
   color: var(--accent);
-  border-bottom-color: var(--accent);
   font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
 }
 
-/* The menu button only exists on narrow screens; see the media query below. */
-.menu-toggle {
-  display: none;
-  appearance: none;
-  border: none;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  padding: 0.7rem 0.2rem;
-  cursor: pointer;
-  text-align: left;
+.tabs svg {
+  flex: 0 0 auto;
 }
 
-/* Three bars, drawn rather than loaded - nothing here may need the network. */
-.burger {
+/* "More" exists for the phone's bottom bar only; on a wider window the
+   expert tabs sit in the row like the others. */
+.more {
   position: relative;
-  display: block;
-  width: 1.15rem;
-  height: 2px;
-  background: currentColor;
-  border-radius: 1px;
-  transition: background-color 0.15s;
+  display: none;
 }
 
-.burger::before,
-.burger::after {
-  content: "";
+.more-menu {
   position: absolute;
-  left: 0;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 12rem;
+  padding: 0.3rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+
+/* Inside the menu the buttons are rows, not pills. */
+.tabs .more-menu button {
+  justify-content: flex-start;
   width: 100%;
-  height: 100%;
-  background: currentColor;
-  border-radius: inherit;
-  transition: transform 0.15s;
 }
 
-.burger::before {
-  transform: translateY(-6px);
-}
-
-.burger::after {
-  transform: translateY(6px);
-}
-
-/* Open: the bars fold into a cross. */
-nav.open .burger {
-  background-color: transparent;
-}
-
-nav.open .burger::before {
-  transform: rotate(45deg);
-}
-
-nav.open .burger::after {
-  transform: rotate(-45deg);
+.tabs .more-menu button[aria-current="page"] {
+  background: var(--surface-2);
+  box-shadow: none;
 }
 
 /*
- * Below this the five tabs no longer fit on one line. The threshold is set for
- * the longest translation (Italian, "Visualizzazione … Aggiornamento"), so the
- * row never wraps in any language.
- *
- * Vertical space is the scarce resource on a phone, so the title and the menu
- * button share one bar, and the menu opens as a floating panel rather than
- * pushing the content down.
+ * A phone: the tabs leave the header and become a bar along the bottom edge,
+ * where a thumb reaches them, and "more" opens upwards. The header keeps only
+ * the name and the theme switch - the status chips hide themselves, see
+ * StatusChips.svelte.
  */
 @media (max-width: 40rem) {
   .app {
     padding: 0.75rem;
+    /* Room for the bar, plus the home indicator on phones that have one. */
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 
   header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
     margin-top: -0.75rem;
     padding-top: 0.75rem;
-    /* 0.4rem down to the separator, 0.9rem below it - both painted. */
-    padding-bottom: 1.3rem;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
   }
 
-  /*
-   * The separator, drawn inside the padding instead of as a border, so the gap
-   * beneath it still belongs to the sticky box. Absolutely positioned, so it is
-   * not a flex item of the bar.
-   */
-  header::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0.9rem;
-    height: 1px;
-    background: var(--border);
+  .titlebar {
+    flex-wrap: nowrap;
+    margin: 0;
   }
 
   header h1 {
-    margin: 0;
     font-size: 1.1rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   nav {
-    position: relative;
-    border-bottom: none;
-  }
-
-  .menu-toggle {
-    display: flex;
-    width: auto;
-    padding: 0.3rem 0.1rem;
-    color: var(--muted);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom));
   }
 
   .tabs {
-    display: none;
-    position: absolute;
-    right: 0;
-    top: calc(100% + 0.55rem);
-    z-index: 10;
-    flex-direction: column;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     gap: 0;
-    min-width: 11rem;
-    padding: 0.3rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 0.22);
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
   }
 
-  nav.open .tabs {
-    display: flex;
+  .tabs > .expert-tab {
+    display: none;
   }
 
-  .tabs button {
-    padding: 0.55rem 0.7rem;
-    text-align: left;
-    border-bottom: none;
-    border-left: 2px solid transparent;
-    border-radius: 6px;
-    margin-bottom: 0;
+  .more {
+    display: block;
   }
 
-  .tabs button[aria-current="page"] {
-    border-bottom-color: transparent;
-    border-left-color: var(--accent);
+  .tabs > button,
+  .more > button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.25rem 0.1rem;
+    font-size: 0.7rem;
+    line-height: 1.2;
+  }
+
+  .tabs > button[aria-current="page"],
+  .more > button[aria-current="page"] {
+    background: none;
+    box-shadow: none;
+  }
+
+  .tabs > button svg,
+  .more > button svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .more-menu {
+    top: auto;
+    bottom: calc(100% + 0.5rem);
+    right: 0.25rem;
   }
 
   .card {
@@ -267,9 +325,7 @@ nav.open .burger::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .burger,
-  .burger::before,
-  .burger::after {
+  .tabs button {
     transition: none;
   }
 }
@@ -279,9 +335,28 @@ nav.open .burger::after {
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1rem 1.1rem;
+  border-radius: 16px;
+  padding: 1.1rem 1.25rem;
   margin-bottom: 1rem;
+}
+
+/*
+ * Two columns of cards on a wide window, one below 52rem - the same break as
+ * the colour tab. Each child is a column holding its cards in order, so what
+ * belongs together (the network list and the form it fills) stays together
+ * instead of flowing wherever a masonry would put it.
+ */
+.tab-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
+  align-items: start;
+}
+
+@media (max-width: 52rem) {
+  .tab-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .card > h2 {
@@ -306,6 +381,38 @@ nav.open .burger::after {
   flex: 0 0 auto;
 }
 
+/* Label above the control, the control as wide as the card. */
+.field.stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.4rem;
+}
+
+.field.stacked > select,
+.field.stacked > input {
+  flex: none;
+  width: 100%;
+}
+
+/* Read-only facts: a quiet key, the value on the right, a rule between rows. */
+.kv > .field {
+  padding: 0.55rem 0;
+}
+
+.kv > .field + .field {
+  border-top: 1px solid var(--border);
+}
+
+.kv > .field > .key {
+  color: var(--muted);
+}
+
+.kv > .field > :last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
 .hint {
   margin: 0.35rem 0 0;
   font-size: 0.82rem;
@@ -318,10 +425,11 @@ input[type="password"],
 select {
   font: inherit;
   color: var(--text);
-  background: var(--bg);
+  background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 0.4rem 0.55rem;
+  border-radius: 10px;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
   min-width: 0;
 }
 
@@ -348,14 +456,86 @@ select:disabled {
   opacity: 0.45;
 }
 
-/* radio list */
+/* radio list: each option a row to tap, the picked one in the accent */
 
 .choice {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.3rem 0;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
   cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.choice:hover {
+  border-color: var(--muted);
+}
+
+.choice:has(input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.options,
+.netlist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* A choice of two, as one control: the picked half raised in the accent. */
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.segmented button {
+  font: inherit;
+  line-height: 1.25;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.segmented button:hover {
+  color: var(--text);
+}
+
+.segmented button[aria-pressed="true"],
+.segmented button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+:root[data-theme="dark"] .segmented button[aria-pressed="true"],
+:root[data-theme="dark"] .segmented button[aria-selected="true"] {
+  background: #2e333b;
+  box-shadow: none;
+}
+
+.segmented button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .segmented button {
+    transition: background-color 0.15s, color 0.15s;
+  }
 }
 
 .choice input {
@@ -419,52 +599,198 @@ select:disabled {
 
 /* ---------- colour section ---------- */
 
+/*
+ * Two columns on a wide window - the face on the left, everything that
+ * changes it on the right - and one above the other below that. The face is
+ * the reason the tab exists, so on a phone it comes first.
+ */
+.colour-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 52rem) {
+  .colour-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .face-col {
+    max-width: 26rem;
+    width: 100%;
+    margin: 0 auto;
+  }
+}
+
+.face-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.col-label {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.face-caption {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
 .picker {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
-  padding: 0.5rem 0 1rem;
+  gap: 1.25rem;
+  padding: 0.25rem 0 1rem;
 }
 
 .wheel {
   flex: 0 0 auto;
 }
 
-/* The clock's face, eleven letters by ten rows plus the four corner LEDs.
-   Square and the same size as the wheel (both from WHEEL_SIZE in
-   Color.svelte). The ground is a light grey standing in for the clock's face
-   rather than black, so letters set to white stay visible. It is the light
-   theme's --bg written out rather than the variable itself: the panel
-   represents a physical, pale clock face, and following --bg into dark mode
-   would turn it near black and defeat the point. Keep it in step with FACE in
-   Color.svelte, which blends the letters into it.
-   Border and radius match the dropdowns. */
+/* Quick picks, four by two beside the wheel. */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 2.75rem);
+  gap: 0.5rem;
+}
+
+.swatch-button {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px transparent;
+}
+
+.swatch-button[aria-pressed="true"] {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.swatch-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A card whose title shares its row with a control (the automatic's switch). */
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.card-head h2 {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+/* Measured values as tiles: a small label, a big number, a quiet detail. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.tile-key {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.tile-value {
+  font-size: 1.35rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.tile-value small {
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.tile-sub {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
+/*
+ * The clock's face, eleven letters by ten rows plus the four corner LEDs,
+ * as wide as its column and square. It follows the theme: white in the light
+ * one and black in the dark one, the real panel being white - and for a white
+ * clock (saturation below LIT_MIN_SAT in Color.svelte) the light face is
+ * tinted grey, or white letters on it would simply vanish.
+ *
+ * The letter size comes from the face's own width (cqi), so the face can be
+ * any size; the clamp before it is for a browser without container units.
+ */
 .preview {
+  container-type: inline-size;
   position: relative;
-  flex: 0 0 auto;
-  width: var(--size);
-  height: var(--size);
+  width: 100%;
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
-  padding: 0.85rem;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: rgb(244 245 247);
+  padding: 11%;
+  border-radius: 20px;
+  background: #fbfbfa;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.07), 0 14px 36px rgb(0 0 0 / 0.1);
+  --off: rgb(0 0 0 / 0.09);
+}
+
+.preview.white-face {
+  background: #cfd1d4;
+}
+
+.preview.dark-face {
+  background: #0b0c0e;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 20px 50px rgb(0 0 0 / 0.3);
+  --off: rgb(255 255 255 / 0.09);
 }
 
 /* Not called .grid: that name already belongs to the timezone tab's rule
-   editor, which brings a gap of 0.6rem with it. `.preview .grid` overrode the
-   columns but not the gap, and ten column gaps plus nine row gaps came to more
-   than half the width of the face - so the letters were pushed outside their
-   own frame, with the corner LEDs then sitting among them. */
+   editor, which brings a gap of 0.6rem with it. */
 .preview .letters {
   display: grid;
   /* minmax(0, 1fr) rather than 1fr: a plain fr has the content as its minimum,
-     so one wide letter in one cell can push the whole grid past its box. The
-     face has a fixed size and the letters have to fit inside it, not the other
-     way round. */
+     so one wide letter in one cell can push the whole grid past its box. */
   grid-template-columns: repeat(11, minmax(0, 1fr));
   grid-template-rows: repeat(10, minmax(0, 1fr));
   gap: 0;
@@ -481,31 +807,35 @@ select:disabled {
      they are drawn faintly rather than hidden. A blank grid then means "no
      panel data", which is a different thing from a clock that is switched
      off, and the two must not look alike. */
-  color: rgb(0 0 0 / 0.13);
+  color: var(--off);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   font-weight: 600;
-  /* A cell is --size/11 wide by --size/10 tall - about 16 by 17 px at the
-     current 200 px face - so the letter wants to be around 12 px to read as a
-     grid rather than as scattered dots. Divided out of --size rather than
-     fixed, so the face can be resized in one place; the clamp is a guard, not
-     the value, and /26 used to put it below its own floor. */
-  font-size: clamp(0.55rem, calc(var(--size) / 17), 1rem);
+  font-size: 1rem;
+  font-size: 5.4cqi;
   line-height: 1;
   transition: color 0.08s linear, text-shadow 0.08s linear;
 }
 
 .preview .letters span.on {
   color: var(--led);
-  text-shadow: 0 0 8px var(--led);
+  text-shadow: 0 0 0.5em var(--led);
+  text-shadow: 0 0 0.5em color-mix(in srgb, var(--led) 55%, transparent);
+}
+
+.preview.white-face .letters span.on {
+  text-shadow: 0 0 0.4em rgb(255 255 255 / 0.95), 0 0 1px rgb(0 0 0 / 0.35);
 }
 
 /* The four corner LEDs, in the corners of the face itself rather than in the
    grid: they sit outside the eleven columns on the real clock too. */
 .preview .corner {
   position: absolute;
-  width: 6px;
-  height: 6px;
+  width: 2.6cqi;
+  height: 2.6cqi;
+  min-width: 6px;
+  min-height: 6px;
   border-radius: 50%;
-  background: rgb(0 0 0 / 0.13);
+  background: var(--off);
   transition: background 0.08s linear, box-shadow 0.08s linear;
 }
 
@@ -514,10 +844,17 @@ select:disabled {
   box-shadow: 0 0 8px var(--led);
 }
 
-.preview .corner.tl { top: 0.4rem; left: 0.4rem; }
-.preview .corner.tr { top: 0.4rem; right: 0.4rem; }
-.preview .corner.br { bottom: 0.4rem; right: 0.4rem; }
-.preview .corner.bl { bottom: 0.4rem; left: 0.4rem; }
+.preview .corner.tl { top: 4%; left: 4%; }
+.preview .corner.tr { top: 4%; right: 4%; }
+.preview .corner.br { bottom: 4%; right: 4%; }
+.preview .corner.bl { bottom: 4%; left: 4%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .preview .letters span,
+  .preview .corner {
+    transition: none;
+  }
+}
 
 /* slider rows (hue, brightness) */
 
@@ -634,7 +971,7 @@ input[type="range"]:focus-visible {
 
 .rule {
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 12px;
   padding: 0.75rem 0.9rem;
   margin-bottom: 0.75rem;
 }
@@ -742,18 +1079,46 @@ button[type="submit"],
 button.primary,
 button.secondary {
   font: inherit;
+  font-weight: 550;
   line-height: 1.5;
-  padding: 0.5rem 1.1rem;
-  border-radius: 7px;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.2rem;
+  border-radius: 10px;
   cursor: pointer;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   background: var(--accent);
   color: var(--accent-text);
+}
+
+button[type="submit"]:hover:not(:disabled),
+button.primary:hover:not(:disabled) {
+  filter: brightness(1.08);
 }
 
 button.secondary {
   background: var(--surface);
   color: var(--text);
+  border-color: var(--border);
+}
+
+button.secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* A button under a form or a list is set off from it. */
+form > button[type="submit"],
+.card > button.primary,
+.card > button.secondary,
+.card > form > button {
+  margin-top: 0.75rem;
+}
+
+button[type="submit"]:focus-visible,
+button.primary:focus-visible,
+button.secondary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 button[type="submit"]:disabled,
@@ -808,7 +1173,7 @@ button.secondary:disabled {
   line-height: 1.5;
   aspect-ratio: 1;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: 10px;
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
@@ -854,8 +1219,9 @@ button.secondary:disabled {
 .centered button {
   font: inherit;
   margin-top: 0.75rem;
-  padding: 0.45rem 1.1rem;
-  border-radius: 7px;
+  min-height: 2.75rem;
+  padding: 0.45rem 1.2rem;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--accent);
   color: var(--accent-text);
