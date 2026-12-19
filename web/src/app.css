@@ -29,6 +29,8 @@
   --danger: #b3261e;
   --danger-bg: #fdecea;
   --radius: 12px;
+  /* One height for every pill in the header: status chips and theme switch. */
+  --chip-height: 2.25rem;
 }
 
 :root[data-theme="dark"] {
@@ -499,14 +501,16 @@ select:disabled {
   color: var(--text);
 }
 
-.segmented button[aria-pressed="true"] {
+.segmented button[aria-pressed="true"],
+.segmented button[aria-selected="true"] {
   background: var(--surface);
   color: var(--accent);
   font-weight: 600;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
 }
 
-:root[data-theme="dark"] .segmented button[aria-pressed="true"] {
+:root[data-theme="dark"] .segmented button[aria-pressed="true"],
+:root[data-theme="dark"] .segmented button[aria-selected="true"] {
   background: #2e333b;
   box-shadow: none;
 }

@@ -42,8 +42,8 @@
       onclick={() => setTheme(option.id)}
     >
       <svg
-        width="18"
-        height="18"
+        width="16"
+        height="16"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -59,11 +59,17 @@
 </div>
 
 <style>
+  /* The same height as the status chips beside it (--chip-height in
+     app.css), so the header reads as one row of pills. On a phone the chips
+     are gone and the buttons grow back to a finger's size. */
   .theme-switch {
     display: inline-flex;
+    align-items: center;
     flex: 0 0 auto;
+    box-sizing: border-box;
+    height: var(--chip-height);
     gap: 2px;
-    padding: 3px;
+    padding: 2px;
     border-radius: 999px;
     background: var(--surface-2);
     border: 1px solid var(--border);
@@ -73,8 +79,8 @@
     appearance: none;
     display: grid;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: calc(var(--chip-height) - 6px);
+    height: calc(var(--chip-height) - 6px);
     padding: 0;
     border: none;
     border-radius: 999px;
@@ -97,6 +103,18 @@
   button:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+
+  @media (max-width: 40rem) {
+    .theme-switch {
+      height: auto;
+      padding: 3px;
+    }
+
+    button {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

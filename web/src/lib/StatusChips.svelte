@@ -90,7 +90,9 @@
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.3rem 0.75rem;
+    box-sizing: border-box;
+    height: var(--chip-height);
+    padding: 0 0.85rem;
     border-radius: 999px;
     background: var(--surface-2);
     border: 1px solid var(--border);
