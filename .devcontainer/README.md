@@ -12,7 +12,42 @@ The container pins the development tools used by this repository:
 The repository is bind-mounted at `/workspace`. PlatformIO, npm, and Claude
 state use separate named volumes, so package downloads and authentication
 survive container recreation. The container has no Docker socket, no devices,
-no added capabilities, is not privileged, and runs as UID/GID 1001.
+no added capabilities, and is not privileged. It runs as `developer`, whose
+UID/GID come from `DEV_UID`/`DEV_GID` (default 1000, the host user who starts
+it), plus the shared group described below.
+
+## Shared group: two users, one checkout
+
+The checkout is worked on by two host users, `franz` and `hermes`, from their
+own containers. Neither owns the other's files, so write access goes through
+the group **`qlockthreew32-dev` (GID 2000)**, of which both are members:
+
+- every directory is setgid to that group (`2775`), so new files inherit it;
+- a default ACL grants the group `rwX`, so new files are group-writable
+  whatever `umask` the tool that wrote them had;
+- the image creates the group under the same GID (`SHARED_GID`, default 2000)
+  and adds `developer` to it as a **supplementary** group. The primary group
+  stays the user's own.
+
+Without that last part, the container does not know GID 2000 at all: `stat`
+shows it as `UNKNOWN`, the other user's files fall back to their "other"
+permissions (`r--`), and `npm run build` fails with `EACCES` on
+`node_modules/.vite-temp`. Check with `id` inside the container - `2000` must
+be listed.
+
+Host setup, once, and again if files ever end up outside the group:
+
+```bash
+sudo chgrp -R qlockthreew32-dev <repo>
+sudo chmod -R g+rwX <repo>
+sudo find <repo> -type d -exec chmod g+s {} +
+sudo setfacl -R -m g:qlockthreew32-dev:rwX <repo>
+sudo setfacl -R -d -m g:qlockthreew32-dev:rwX <repo>
+```
+
+Changing the group needs a rebuild of the image
+(`docker compose -f .devcontainer/compose.yaml build`, or **Dev Containers:
+Rebuild Container**); restarting the old one keeps the old membership.
 
 ## Commands
 
