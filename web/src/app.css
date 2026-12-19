@@ -151,6 +151,7 @@ header > h1 {
  */
 .tabs {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
   padding: 0.25rem;
   border-radius: 14px;
@@ -190,8 +191,11 @@ header > h1 {
   flex: 0 0 auto;
 }
 
+/* "More" exists for the phone's bottom bar only; on a wider window the
+   expert tabs sit in the row like the others. */
 .more {
   position: relative;
+  display: none;
 }
 
 .more-menu {
@@ -274,6 +278,14 @@ header > h1 {
     border: none;
     border-radius: 0;
     background: none;
+  }
+
+  .tabs > .expert-tab {
+    display: none;
+  }
+
+  .more {
+    display: block;
   }
 
   .tabs > button,
@@ -737,19 +749,6 @@ select:disabled {
   justify-content: space-between;
   gap: 0.75rem;
   margin-top: 0.85rem;
-}
-
-.more-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.more-link:hover {
-  text-decoration: underline;
 }
 
 /*

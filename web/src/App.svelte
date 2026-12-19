@@ -222,6 +222,21 @@
             </button>
           {/each}
 
+          <!-- The expert tabs are tabs of their own in the row, as they always
+               were. Only on a phone, where the bottom bar has room for five,
+               do they fold into "more" below instead. -->
+          {#each moreTabs as id (id)}
+            <button
+              type="button"
+              class="expert-tab"
+              aria-current={active === id ? 'page' : undefined}
+              onclick={() => select(id)}
+            >
+              {@render icon(id)}
+              <span>{labelOf(id)}</span>
+            </button>
+          {/each}
+
           {#if moreTabs.length}
             <div class="more">
               <button
@@ -256,8 +271,8 @@
     {/if}
   </header>
 
-  <!-- The colour tab uses the full width for its two columns; the others keep
-       the old measure until they get a layout of their own. -->
+  <!-- Two columns of cards on most tabs; the expert screen and the
+       brightness workbench keep the old single-column measure. -->
   <main class:narrow={active === 'expert' || active === 'luminance'}>
   {#if clock}
     {#if status.error}

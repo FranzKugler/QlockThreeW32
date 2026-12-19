@@ -471,7 +471,6 @@
         <p class="hint">{t.ldrHint}</p>
 
         <div class="card-actions">
-          <a class="more-link" href="#luminance">{t.lumTitle} →</a>
           {#if hasCurve}
             <button type="button" class="secondary" onclick={resetCurve}>{t.calReset}</button>
           {/if}
