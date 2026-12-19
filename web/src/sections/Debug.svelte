@@ -171,13 +171,16 @@
   {#if error && !info}
     <p class="banner">{t.statusUnavailable} — {error}</p>
   {:else if info}
-    <div class="field"><span class="key">{t.uptime}</span><span>{duration(info.uptime)}</span></div>
-    <div class="field">
-      <span class="key">{t.lastReset}</span><span>{t.resetReasons[info.reset] ?? info.reset}</span>
+    <div class="tiles">
+      <div class="tile"><span class="tile-key">{t.uptime}</span><span class="tile-value">{duration(info.uptime)}</span></div>
+      <div class="tile">
+        <span class="tile-key">{t.lastReset}</span>
+        <span class="tile-value">{t.resetReasons[info.reset] ?? info.reset}</span>
+      </div>
+      <div class="tile"><span class="tile-key">{t.heapFree}</span><span class="tile-value">{kb(info.heap)}</span></div>
+      <div class="tile"><span class="tile-key">{t.heapMin}</span><span class="tile-value">{kb(info.heapMin)}</span></div>
+      <div class="tile"><span class="tile-key">{t.heapBlock}</span><span class="tile-value">{kb(info.heapBlock)}</span></div>
     </div>
-    <div class="field"><span class="key">{t.heapFree}</span><span>{kb(info.heap)}</span></div>
-    <div class="field"><span class="key">{t.heapMin}</span><span>{kb(info.heapMin)}</span></div>
-    <div class="field"><span class="key">{t.heapBlock}</span><span>{kb(info.heapBlock)}</span></div>
     <p class="hint">{t.heapHint}</p>
   {:else}
     <p class="hint">{t.loadingShort}</p>
@@ -188,8 +191,8 @@
   <h2>{t.logTitle}</h2>
 
   <div class="log-actions">
-    <button type="button" onclick={togglePause}>{paused ? t.logResume : t.logPause}</button>
-    <button type="button" onclick={clearView}>{t.logClear}</button>
+    <button type="button" class="secondary" onclick={togglePause}>{paused ? t.logResume : t.logPause}</button>
+    <button type="button" class="secondary" onclick={clearView}>{t.logClear}</button>
     {#if error}<span class="log-error">{error}</span>{/if}
   </div>
 

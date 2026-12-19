@@ -49,6 +49,22 @@
     return all.filter((l) => l.panel === current.panel);
   });
 
+  /** A two-way choice drawn as a segmented control rather than a select. */
+  function pick(key, value) {
+    if (state[key] === value) return;
+    state[key] = value;
+    pushConfiguration();
+  }
+
+  const DIRECTIONS = $derived([
+    { value: 1, glyph: '↻', label: t.clockwise },
+    { value: 0, glyph: '↺', label: t.counterClockwise }
+  ]);
+  const CORNER_COLOURS = $derived([
+    { value: 0, label: t.monochrome },
+    { value: 1, label: t.colored }
+  ]);
+
   const pushConfiguration = () =>
     api.setConfiguration({
       language: state.language,
@@ -57,56 +73,74 @@
     });
 </script>
 
-<section class="card">
-  <h2>{t.displayTitle}</h2>
-  {#each MODE_VALUES as value, i (value)}
-    <label class="choice">
-      <input
-        type="radio"
-        name="display"
-        {value}
-        bind:group={state.display}
-        onchange={() => api.setDisplay(state.display)}
-      />
-      {t.modes[i]}
-    </label>
-  {/each}
-</section>
-
-<section class="card">
-  <h2>{t.appearance}</h2>
-
-  {#if offered.length > 1}
-  <div class="field">
-    <label for="language">{t.language}</label>
-    <select id="language" bind:value={state.language} onchange={pushConfiguration}>
-      <!-- The clock says which languages it has and what they are called,
-           in their own language. Keyed by the stored number, which is what
-           makes it safe that the names are not translated. -->
-      {#each offered as language (language.value)}
-        <option value={language.value}>{language.name}</option>
-      {/each}
-    </select>
-  </div>
-  {/if}
-
-  <div class="field">
-    <label for="cornerDirection">{t.corners}</label>
-    <select
-      id="cornerDirection"
-      bind:value={state.cornerDirection}
-      onchange={pushConfiguration}
-    >
-      <option value={1}>{t.clockwise}</option>
-      <option value={0}>{t.counterClockwise}</option>
-    </select>
+<div class="tab-cols">
+  <div>
+    <section class="card">
+      <h2>{t.displayTitle}</h2>
+      <div class="options">
+        {#each MODE_VALUES as value, i (value)}
+          <label class="choice">
+            <input
+              type="radio"
+              name="display"
+              {value}
+              bind:group={state.display}
+              onchange={() => api.setDisplay(state.display)}
+            />
+            {t.modes[i]}
+          </label>
+        {/each}
+      </div>
+    </section>
   </div>
 
-  <div class="field">
-    <label for="cornerColor">{t.minutes}</label>
-    <select id="cornerColor" bind:value={state.cornerColor} onchange={pushConfiguration}>
-      <option value={0}>{t.monochrome}</option>
-      <option value={1}>{t.colored}</option>
-    </select>
+  <div>
+    <section class="card">
+      <h2>{t.appearance}</h2>
+
+      {#if offered.length > 1}
+        <div class="field stacked">
+          <label for="language">{t.language}</label>
+          <select id="language" bind:value={state.language} onchange={pushConfiguration}>
+            <!-- The clock says which languages it has and what they are called,
+                 in their own language. Keyed by the stored number, which is what
+                 makes it safe that the names are not translated. -->
+            {#each offered as language (language.value)}
+              <option value={language.value}>{language.name}</option>
+            {/each}
+          </select>
+        </div>
+      {/if}
+
+      <div class="field stacked">
+        <span class="key" id="cornerDirection">{t.corners}</span>
+        <div class="segmented" role="group" aria-labelledby="cornerDirection">
+          {#each DIRECTIONS as option (option.value)}
+            <button
+              type="button"
+              aria-pressed={state.cornerDirection === option.value}
+              onclick={() => pick('cornerDirection', option.value)}
+            >
+              <span aria-hidden="true">{option.glyph}</span> {option.label}
+            </button>
+          {/each}
+        </div>
+      </div>
+
+      <div class="field stacked">
+        <span class="key" id="cornerColor">{t.minutes}</span>
+        <div class="segmented" role="group" aria-labelledby="cornerColor">
+          {#each CORNER_COLOURS as option (option.value)}
+            <button
+              type="button"
+              aria-pressed={state.cornerColor === option.value}
+              onclick={() => pick('cornerColor', option.value)}
+            >
+              {option.label}
+            </button>
+          {/each}
+        </div>
+      </div>
+    </section>
   </div>
-</section>
+</div>

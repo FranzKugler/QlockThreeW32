@@ -258,7 +258,7 @@
 
   <!-- The colour tab uses the full width for its two columns; the others keep
        the old measure until they get a layout of their own. -->
-  <main class:narrow={active !== 'color'}>
+  <main class:narrow={active === 'expert' || active === 'luminance'}>
   {#if clock}
     {#if status.error}
       <p class="banner">{t.writeFailed} — {status.error}</p>

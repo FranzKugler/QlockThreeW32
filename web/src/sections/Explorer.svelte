@@ -383,13 +383,13 @@
 {#if store.canUpload || store.canMkdir}
   <div class="actions">
     {#if store.canUpload}
-      <button type="button" onclick={() => picker.click()} disabled={progress !== null}>
+      <button type="button" class="secondary" onclick={() => picker.click()} disabled={progress !== null}>
         {progress === null ? t.fsUpload : t.fsUploading(progress)}
       </button>
       <input type="file" bind:this={picker} onchange={upload} hidden />
     {/if}
     {#if store.canMkdir}
-      <button type="button" onclick={() => (creating = '')} disabled={creating !== null}>
+      <button type="button" class="secondary" onclick={() => (creating = '')} disabled={creating !== null}>
         {t.fsNewFolder}
       </button>
     {/if}
@@ -402,8 +402,8 @@
       <!-- svelte-ignore a11y_autofocus -->
       <input type="text" bind:value={creating} placeholder={t.fsFolderName} autofocus
              onkeydown={(e) => e.key === 'Enter' && createFolder()} />
-      <button type="button" onclick={createFolder}>{t.fsSave}</button>
-      <button type="button" onclick={() => (creating = null)}>{t.fsCancel}</button>
+      <button type="button" class="primary" onclick={createFolder}>{t.fsSave}</button>
+      <button type="button" class="secondary" onclick={() => (creating = null)}>{t.fsCancel}</button>
     </div>
   {/if}
 {/if}
@@ -491,8 +491,8 @@
     </div>
     <textarea bind:value={editing.text} spellcheck="false" rows="18"></textarea>
     <div class="actions">
-      <button type="button" onclick={save} disabled={editing.saving}>{t.fsSave}</button>
-      <button type="button" onclick={() => (editing = null)}>{t.fsCancel}</button>
+      <button type="button" class="primary" onclick={save} disabled={editing.saving}>{t.fsSave}</button>
+      <button type="button" class="secondary" onclick={() => (editing = null)}>{t.fsCancel}</button>
     </div>
   </div>
 {/if}

@@ -105,6 +105,8 @@
   }
 </script>
 
+<div class="tab-cols">
+<div>
 <section class="card">
   <h2>{t.timeServer}</h2>
   <div class="field">
@@ -149,6 +151,9 @@
   {/if}
 </section>
 
+</div>
+
+<div>
 <section class="card">
   <h2>{t.timezoneTitle}</h2>
 
@@ -190,3 +195,5 @@
     <p class="hint">{t.noDstHint}</p>
   {/if}
 </section>
+</div>
+</div>

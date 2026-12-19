@@ -200,12 +200,15 @@
   onMount(loadInfo);
 </script>
 
+<div class="tab-cols">
+<div>
 <section class="card">
   <h2>{t.installed}</h2>
 
   {#if infoError}
     <p class="banner">{t.statusUnavailable} — {infoError}</p>
   {:else if info}
+    <div class="kv">
     <div class="field">
       <span class="key">{t.firmware}</span><span>{info.firmwareVersion || '—'}</span>
     </div>
@@ -219,11 +222,85 @@
     {#if info.partition}
       <div class="field"><span class="key">{t.runningFrom}</span><span>{info.partition}</span></div>
     {/if}
+    </div>
   {:else}
     <p class="hint">{t.loadingShort}</p>
   {/if}
 </section>
 
+<section class="card">
+  <h2>{t.uploadImage}</h2>
+
+  <div class="field">
+    <span class="key">{t.file}</span>
+    <span class="filepick">
+      <span class="filename" class:empty={!file}>{file ? file.name : t.noFile}</span>
+      <!-- The input is hidden but still focusable; the label opens it. -->
+      <input
+        id="image"
+        type="file"
+        accept=".bin,application/octet-stream"
+        onchange={pick}
+        disabled={phase === 'uploading' || phase === 'rebooting'}
+      />
+      <label class="iconbutton" for="image" title={t.chooseFile} aria-label={t.chooseFile}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4L11 8h6a1.5 1.5 0 0 1 1.5 1.5V10" />
+          <path d="M3 10h18l-2.1 7.6a1.5 1.5 0 0 1-1.45 1.4H4.5A1.5 1.5 0 0 1 3 17.5z" />
+        </svg>
+      </label>
+    </span>
+  </div>
+
+  {#if file}
+    <div class="field">
+      <span class="key">{t.detectedAs}</span>
+      <span>{kindLabel[kind]} · {size(file.size)}</span>
+    </div>
+  {/if}
+
+  {#if kind === 'filesystem'}
+    <p class="hint">{t.filesystemHint}</p>
+  {/if}
+
+  {#if phase === 'uploading' || phase === 'rebooting'}
+    <div class="progress" role="progressbar" aria-valuenow={Math.round(progress * 100)}>
+      <div class="bar" style="width: {Math.round(progress * 100)}%"></div>
+    </div>
+    <p class="hint">
+      {#if phase === 'uploading'}
+        {t.writing(Math.round(progress * 100))}
+      {:else}
+        {t.rebooting}
+      {/if}
+    </p>
+  {/if}
+
+  {#if phase === 'done'}
+    <p class="hint success">
+      {t.updateDone(info?.firmwareVersion, info?.fsVersion || t.unknown)}
+    </p>
+  {/if}
+
+  {#if error}
+    <p class="banner">{error}</p>
+  {/if}
+
+  <button
+    type="button"
+    class="primary"
+    onclick={upload}
+    disabled={!file || phase === 'uploading' || phase === 'rebooting'}
+  >
+    {phase === 'uploading' || phase === 'rebooting' ? t.running : t.upload}
+  </button>
+
+  <p class="hint">{t.buildHint}</p>
+</section>
+</div>
+
+<div>
 <section class="card">
   <h2>{t.updateSource}</h2>
 
@@ -306,77 +383,10 @@
     <p class="hint">{t.loadingShort}</p>
   {/if}
 </section>
+</div>
+</div>
 
-<section class="card">
-  <h2>{t.uploadImage}</h2>
 
-  <div class="field">
-    <span class="key">{t.file}</span>
-    <span class="filepick">
-      <span class="filename" class:empty={!file}>{file ? file.name : t.noFile}</span>
-      <!-- The input is hidden but still focusable; the label opens it. -->
-      <input
-        id="image"
-        type="file"
-        accept=".bin,application/octet-stream"
-        onchange={pick}
-        disabled={phase === 'uploading' || phase === 'rebooting'}
-      />
-      <label class="iconbutton" for="image" title={t.chooseFile} aria-label={t.chooseFile}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4L11 8h6a1.5 1.5 0 0 1 1.5 1.5V10" />
-          <path d="M3 10h18l-2.1 7.6a1.5 1.5 0 0 1-1.45 1.4H4.5A1.5 1.5 0 0 1 3 17.5z" />
-        </svg>
-      </label>
-    </span>
-  </div>
-
-  {#if file}
-    <div class="field">
-      <span class="key">{t.detectedAs}</span>
-      <span>{kindLabel[kind]} · {size(file.size)}</span>
-    </div>
-  {/if}
-
-  {#if kind === 'filesystem'}
-    <p class="hint">{t.filesystemHint}</p>
-  {/if}
-
-  {#if phase === 'uploading' || phase === 'rebooting'}
-    <div class="progress" role="progressbar" aria-valuenow={Math.round(progress * 100)}>
-      <div class="bar" style="width: {Math.round(progress * 100)}%"></div>
-    </div>
-    <p class="hint">
-      {#if phase === 'uploading'}
-        {t.writing(Math.round(progress * 100))}
-      {:else}
-        {t.rebooting}
-      {/if}
-    </p>
-  {/if}
-
-  {#if phase === 'done'}
-    <p class="hint success">
-      {t.updateDone(info?.firmwareVersion, info?.fsVersion || t.unknown)}
-    </p>
-  {/if}
-
-  {#if error}
-    <p class="banner">{error}</p>
-  {/if}
-
-  <button
-    type="button"
-    class="primary"
-    onclick={upload}
-    disabled={!file || phase === 'uploading' || phase === 'rebooting'}
-  >
-    {phase === 'uploading' || phase === 'rebooting' ? t.running : t.upload}
-  </button>
-
-  <p class="hint">{t.buildHint}</p>
-</section>
 
 <style>
   .progress {
