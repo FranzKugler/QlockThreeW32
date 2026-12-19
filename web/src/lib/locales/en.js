@@ -15,6 +15,12 @@ export default {
   clockUnreachable: 'Clock not reachable',
   retry: 'Try again',
   writeFailed: 'Could not send the change',
+  themeLabel: 'Appearance',
+  themeLight: 'Light',
+  themeDark: 'Dark',
+  themeAuto: 'Match system',
+  more: 'More',
+  navSections: 'Sections',
 
   // --- display tab ---
   displayTitle: 'Display',

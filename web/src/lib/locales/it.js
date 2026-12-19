@@ -15,6 +15,12 @@ export default {
   clockUnreachable: 'Orologio non raggiungibile',
   retry: 'Riprova',
   writeFailed: 'Trasmissione non riuscita',
+  themeLabel: 'Aspetto',
+  themeLight: 'Chiaro',
+  themeDark: 'Scuro',
+  themeAuto: 'Come il sistema',
+  more: 'Altro',
+  navSections: 'Sezioni',
 
   // --- display tab ---
   displayTitle: 'Visualizzazione',

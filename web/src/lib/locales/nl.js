@@ -15,6 +15,12 @@ export default {
   clockUnreachable: 'Klok niet bereikbaar',
   retry: 'Opnieuw proberen',
   writeFailed: 'Verzenden mislukt',
+  themeLabel: 'Weergave',
+  themeLight: 'Licht',
+  themeDark: 'Donker',
+  themeAuto: 'Zoals het systeem',
+  more: 'Meer',
+  navSections: 'Onderdelen',
 
   // --- display tab ---
   displayTitle: 'Weergave',

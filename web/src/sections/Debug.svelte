@@ -261,17 +261,10 @@
   }
 
   .warn .msg {
-    /* Not a token: amber is wanted in both themes and is legible on both. */
-    color: #b26a00;
+    color: var(--warn);
   }
 
   .quiet .msg {
     color: var(--muted);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .warn .msg {
-      color: #e0a350;
-    }
   }
 </style>

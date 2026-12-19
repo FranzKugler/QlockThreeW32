@@ -14,6 +14,9 @@
  * @updated  4.9.2026
  */
 import './app.css';
+// Follows the choice made in the main page, which shares its origin only once
+// the clock is set up - on a fresh one this is simply the default.
+import './lib/theme.svelte.js';
 import { mount } from 'svelte';
 import { preferBrowserLanguage } from './lib/i18n.svelte.js';
 import Portal from './Portal.svelte';

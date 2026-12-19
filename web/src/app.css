@@ -10,30 +10,40 @@
  * @updated  15.8.2026
  */
 :root {
-  --bg: #f4f5f7;
+  /* Light is the default, and the theme switch (lib/theme.svelte.js) writes
+     data-theme="light" or "dark" on <html> - it resolves "follow the system"
+     itself, so there is exactly one dark block below and no media query to
+     keep in step with it. */
+  color-scheme: light;
+  --bg: #f3f2ef;
   --surface: #ffffff;
-  --text: #1c1f23;
-  --muted: #6b7280;
-  --border: #d9dce1;
+  --surface-2: #e9e8e4;
+  --text: #1b1d21;
+  --muted: #5b616b;
+  --border: #dcdad5;
+  /* Overwritten at run time with the clock's own colour, see accentFor() in
+     lib/colour.js. This value only shows until the settings arrive. */
   --accent: #3b6ea5;
   --accent-text: #ffffff;
+  --warn: #b26a00;
   --danger: #b3261e;
   --danger-bg: #fdecea;
-  --radius: 10px;
+  --radius: 12px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #16181c;
-    --surface: #1f2228;
-    --text: #e6e8eb;
-    --muted: #9aa1ab;
-    --border: #343941;
-    --accent: #6ea8dc;
-    --accent-text: #10131a;
-    --danger: #f2b8b5;
-    --danger-bg: #3b1f1d;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1114;
+  --surface: #181b20;
+  --surface-2: #1f2329;
+  --text: #e9ebee;
+  --muted: #9aa1ab;
+  --border: #2b3038;
+  --accent: #6ea8dc;
+  --accent-text: #10131a;
+  --warn: #e0a350;
+  --danger: #f2b8b5;
+  --danger-bg: #3b1f1d;
 }
 
 * {
@@ -70,33 +80,90 @@ header {
   padding-bottom: 1.25rem;
 }
 
-header h1 {
+/* Name left, status and theme switch right; wraps on a narrow window. */
+.titlebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
   margin: 0.25rem 0 1rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+header h1 {
+  margin: 0;
   font-size: 1.35rem;
-  letter-spacing: 0.02em;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+/* The setup portal's header is the title alone, with no titlebar around it. */
+header > h1 {
+  margin: 0.25rem 0 1rem;
+}
+
+/* The clock's letter grid in miniature, lit in the accent. Decorative. */
+.logo {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0.35rem;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.logo i {
+  border-radius: 1px;
+  background: var(--border);
+}
+
+.logo i.on {
+  background: var(--accent);
 }
 
 /* ---------- tabs ---------- */
 
-nav {
-  border-bottom: 1px solid var(--border);
-}
-
+/*
+ * One pill row: the four open tabs and, once the clock is unlocked, "more"
+ * holding the four behind the lock. Never more than five buttons, so the row
+ * fits on one line in every language without wrapping.
+ */
 .tabs {
-  display: flex;
+  display: inline-flex;
   gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
 }
 
 .tabs button {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
   border: none;
+  border-radius: 10px;
   background: none;
   color: var(--muted);
   font: inherit;
-  padding: 0.6rem 0.9rem;
+  font-weight: 500;
   cursor: pointer;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  transition: background-color 0.15s, color 0.15s;
 }
 
 .tabs button:hover {
@@ -104,160 +171,130 @@ nav {
 }
 
 .tabs button[aria-current="page"] {
+  background: var(--surface);
   color: var(--accent);
-  border-bottom-color: var(--accent);
   font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
 }
 
-/* The menu button only exists on narrow screens; see the media query below. */
-.menu-toggle {
-  display: none;
-  appearance: none;
-  border: none;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  padding: 0.7rem 0.2rem;
-  cursor: pointer;
-  text-align: left;
+.tabs svg {
+  flex: 0 0 auto;
 }
 
-/* Three bars, drawn rather than loaded - nothing here may need the network. */
-.burger {
+.more {
   position: relative;
-  display: block;
-  width: 1.15rem;
-  height: 2px;
-  background: currentColor;
-  border-radius: 1px;
-  transition: background-color 0.15s;
 }
 
-.burger::before,
-.burger::after {
-  content: "";
+.more-menu {
   position: absolute;
-  left: 0;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 12rem;
+  padding: 0.3rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+
+/* Inside the menu the buttons are rows, not pills. */
+.tabs .more-menu button {
+  justify-content: flex-start;
   width: 100%;
-  height: 100%;
-  background: currentColor;
-  border-radius: inherit;
-  transition: transform 0.15s;
 }
 
-.burger::before {
-  transform: translateY(-6px);
-}
-
-.burger::after {
-  transform: translateY(6px);
-}
-
-/* Open: the bars fold into a cross. */
-nav.open .burger {
-  background-color: transparent;
-}
-
-nav.open .burger::before {
-  transform: rotate(45deg);
-}
-
-nav.open .burger::after {
-  transform: rotate(-45deg);
+.tabs .more-menu button[aria-current="page"] {
+  background: var(--surface-2);
+  box-shadow: none;
 }
 
 /*
- * Below this the five tabs no longer fit on one line. The threshold is set for
- * the longest translation (Italian, "Visualizzazione … Aggiornamento"), so the
- * row never wraps in any language.
- *
- * Vertical space is the scarce resource on a phone, so the title and the menu
- * button share one bar, and the menu opens as a floating panel rather than
- * pushing the content down.
+ * A phone: the tabs leave the header and become a bar along the bottom edge,
+ * where a thumb reaches them, and "more" opens upwards. The header keeps only
+ * the name and the theme switch - the status chips hide themselves, see
+ * StatusChips.svelte.
  */
 @media (max-width: 40rem) {
   .app {
     padding: 0.75rem;
+    /* Room for the bar, plus the home indicator on phones that have one. */
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 
   header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
     margin-top: -0.75rem;
     padding-top: 0.75rem;
-    /* 0.4rem down to the separator, 0.9rem below it - both painted. */
-    padding-bottom: 1.3rem;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
   }
 
-  /*
-   * The separator, drawn inside the padding instead of as a border, so the gap
-   * beneath it still belongs to the sticky box. Absolutely positioned, so it is
-   * not a flex item of the bar.
-   */
-  header::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0.9rem;
-    height: 1px;
-    background: var(--border);
+  .titlebar {
+    flex-wrap: nowrap;
+    margin: 0;
   }
 
   header h1 {
-    margin: 0;
     font-size: 1.1rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   nav {
-    position: relative;
-    border-bottom: none;
-  }
-
-  .menu-toggle {
-    display: flex;
-    width: auto;
-    padding: 0.3rem 0.1rem;
-    color: var(--muted);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom));
   }
 
   .tabs {
-    display: none;
-    position: absolute;
-    right: 0;
-    top: calc(100% + 0.55rem);
-    z-index: 10;
-    flex-direction: column;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     gap: 0;
-    min-width: 11rem;
-    padding: 0.3rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 0.22);
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
   }
 
-  nav.open .tabs {
-    display: flex;
+  .tabs > button,
+  .more > button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.25rem 0.1rem;
+    font-size: 0.7rem;
+    line-height: 1.2;
   }
 
-  .tabs button {
-    padding: 0.55rem 0.7rem;
-    text-align: left;
-    border-bottom: none;
-    border-left: 2px solid transparent;
-    border-radius: 6px;
-    margin-bottom: 0;
+  .tabs > button[aria-current="page"],
+  .more > button[aria-current="page"] {
+    background: none;
+    box-shadow: none;
   }
 
-  .tabs button[aria-current="page"] {
-    border-bottom-color: transparent;
-    border-left-color: var(--accent);
+  .tabs > button svg,
+  .more > button svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .more-menu {
+    top: auto;
+    bottom: calc(100% + 0.5rem);
+    right: 0.25rem;
   }
 
   .card {
@@ -267,9 +304,7 @@ nav.open .burger::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .burger,
-  .burger::before,
-  .burger::after {
+  .tabs button {
     transition: none;
   }
 }

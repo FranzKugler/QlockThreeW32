@@ -724,13 +724,6 @@
   }
 
   .hint.warn {
-    /* Not a token: amber is wanted in both themes and is legible on both. */
-    color: #b26a00;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .hint.warn {
-      color: #e0a350;
-    }
+    color: var(--warn);
   }
 </style>

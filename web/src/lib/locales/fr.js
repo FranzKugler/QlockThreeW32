@@ -15,6 +15,12 @@ export default {
   clockUnreachable: 'Horloge injoignable',
   retry: 'Réessayer',
   writeFailed: 'Échec de la transmission',
+  themeLabel: 'Apparence',
+  themeLight: 'Clair',
+  themeDark: 'Sombre',
+  themeAuto: 'Comme le système',
+  more: 'Plus',
+  navSections: 'Sections',
 
   // --- display tab ---
   displayTitle: 'Affichage',
