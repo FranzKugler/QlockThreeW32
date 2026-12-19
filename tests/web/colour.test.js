@@ -50,3 +50,14 @@ test('every channel stays a valid colour', () => {
     }
   }
 });
+
+test('a lit letter follows the hue and stays a valid colour in both themes', async () => {
+  const { ledFor } = await import('../../web/src/lib/colour.js');
+  for (const dark of [false, true]) {
+    for (let hue = 0; hue < 360; hue += 7) {
+      for (const c of ledFor(hue, dark)) assert.ok(c >= 0 && c <= 255);
+    }
+    const [r, , b] = ledFor(0, dark);
+    assert.ok(r > b, 'red clock, red letters');
+  }
+});

@@ -42,6 +42,9 @@ export default {
 
   // --- colour tab ---
   colorTitle: 'Colour',
+  livePreview: 'Live preview',
+  quickPick: 'Quick pick',
+  swatchNames: ['Amber', 'Red', 'Green', 'Turquoise', 'Blue', 'Violet', 'Pink', 'White'],
   hue: 'Hue',
   saturation: 'Saturation',
   brightness: 'Brightness',

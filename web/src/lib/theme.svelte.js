@@ -35,6 +35,9 @@ function stored() {
 }
 
 let choice = $state(stored());
+// What choice resolves to right now, for components that draw differently in
+// the dark (the clock face in the colour tab).
+let resolvedDark = $state(false);
 let clockColour = null;
 const system = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -43,6 +46,7 @@ const isDark = () => choice === 'dark' || (choice === 'auto' && system.matches);
 function apply() {
   const root = document.documentElement;
   const dark = isDark();
+  resolvedDark = dark;
   root.dataset.theme = dark ? 'dark' : 'light';
   if (clockColour) {
     root.style.setProperty('--accent', css(accentFor(clockColour.hue, clockColour.sat, dark)));
@@ -51,6 +55,9 @@ function apply() {
 
 system.addEventListener('change', apply);
 apply();
+
+/** Whether the page is dark right now, "follow the system" resolved. */
+export const darkTheme = () => resolvedDark;
 
 /** The stored choice: 'light', 'dark' or 'auto'. */
 export const theme = () => choice;

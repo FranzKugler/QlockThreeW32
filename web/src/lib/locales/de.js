@@ -43,6 +43,9 @@ export default {
 
   // --- colour tab ---
   colorTitle: 'Farbe',
+  livePreview: 'Live-Vorschau',
+  quickPick: 'Schnellwahl',
+  swatchNames: ['Bernstein', 'Rot', 'Grün', 'Türkis', 'Blau', 'Violett', 'Rosa', 'Weiß'],
   hue: 'Farbton',
   saturation: 'Sättigung',
   brightness: 'Helligkeit',

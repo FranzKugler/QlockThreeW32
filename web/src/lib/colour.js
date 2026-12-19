@@ -100,10 +100,33 @@ const inGamut = (rgb) => rgb.every((c) => c >= -1e-6 && c <= 1 + 1e-6);
  */
 export function accentFor(hue, sat, dark) {
   const { L, C } = dark ? ACCENT.dark : ACCENT.light;
+  return fromHue(hue, L, sat < ACCENT_MIN_SAT ? 0 : C);
+}
+
+/*
+ * A lit letter in the preview: the same hue, but as bright and saturated as
+ * the face it sits on allows. Not the accent - that is held to text contrast,
+ * and a letter that reads like body text does not look lit. Not the raw LED
+ * colour either: full-value yellow on the white face of the light theme is
+ * a letter nobody can find. Callers handle white (low saturation) themselves,
+ * since what white looks like depends on the face.
+ */
+const LED = {
+  light: { L: 0.62, C: 0.2 },
+  dark: { L: 0.8, C: 0.17 }
+};
+
+export function ledFor(hue, dark) {
+  const { L, C } = dark ? LED.dark : LED.light;
+  return fromHue(hue, L, C);
+}
+
+/** The clock hue at an OKLCH lightness and chroma, chroma reduced into gamut. */
+function fromHue(hue, L, C) {
   const [, a, b] = oklab(hsvRgb(((hue % 360) + 360) % 360, 100, 100));
   const h = Math.atan2(b, a);
 
-  let chroma = sat < ACCENT_MIN_SAT ? 0 : C;
+  let chroma = C;
   if (!inGamut(linearFromOklch(L, chroma, h))) {
     let lo = 0;
     let hi = chroma;

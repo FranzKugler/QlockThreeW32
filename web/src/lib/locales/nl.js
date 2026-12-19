@@ -42,6 +42,9 @@ export default {
 
   // --- colour tab ---
   colorTitle: 'Kleur',
+  livePreview: 'Live-voorbeeld',
+  quickPick: 'Snelkeuze',
+  swatchNames: ['Amber', 'Rood', 'Groen', 'Turquoise', 'Blauw', 'Violet', 'Roze', 'Wit'],
   hue: 'Kleurtoon',
   saturation: 'Verzadiging',
   brightness: 'Helderheid',

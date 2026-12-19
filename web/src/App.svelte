@@ -256,6 +256,9 @@
     {/if}
   </header>
 
+  <!-- The colour tab uses the full width for its two columns; the others keep
+       the old measure until they get a layout of their own. -->
+  <main class:narrow={active !== 'color'}>
   {#if clock}
     {#if status.error}
       <p class="banner">{t.writeFailed} — {status.error}</p>
@@ -291,4 +294,5 @@
   {:else}
     <p class="centered">{t.loading}</p>
   {/if}
+  </main>
 </div>

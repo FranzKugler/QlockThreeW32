@@ -42,6 +42,9 @@ export default {
 
   // --- colour tab ---
   colorTitle: 'Colore',
+  livePreview: 'Anteprima dal vivo',
+  quickPick: 'Scelta rapida',
+  swatchNames: ['Ambra', 'Rosso', 'Verde', 'Turchese', 'Blu', 'Viola', 'Rosa', 'Bianco'],
   hue: 'Tonalità',
   saturation: 'Saturazione',
   brightness: 'Luminosità',
