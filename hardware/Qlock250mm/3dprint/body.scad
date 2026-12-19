@@ -31,10 +31,10 @@ body_height = overall_height-lid_thickness-diffusor_thickness;
 
 echo(overall_height, body_height);
 
-//font="Garamond:style=Bold";
+//font="Garamond:style=Bold"
 //font="Century Gothic:style=Bold";
-//font ="Arial:style=Bold";
-font ="Arial";
+font ="Arial:style=Bold";
+//font ="Arial";
 
 // The panel to cut, by the code the firmware uses. The letters used to be
 // written out here as well, which meant two copies and only one of them
@@ -121,7 +121,7 @@ module grid(gt,h,ltol=0){
             }  
             
             dz = 1;
-            di = 1.6;
+            di = 1;
             // blinds for letters, 1mm above mask (dz), 1.6mm into cell (di)
             for(x=[0:10]) for(y=[0:9]) translate([(5-x)*ldx,   (4.5-y)*ldy ,pcb_to_diffusor-mask_thickness-3-dz]) 
                 difference()
@@ -230,6 +230,7 @@ module lid() {
         translate([0,0,2])cyl(d=2.4, h=body_height+lid_thickness-pcb_to_diffusor-3.4-2, rounding1=-0.7, rounding2=0.4, anchor=BOTTOM, $fn=32);
         // small fingers holding the cylinder
         cuboid([3,12,2], chamfer=0.4, edges=BOTTOM, anchor=FRONT+BOTTOM);
+        translate([0,0,2])wedge([3,12,2], spin=180, anchor=BACK+BOTTOM);
         cyl(d=5, h=2, chamfer1=0.4, anchor=BOTTOM, $fn=32);
     }
     
@@ -242,6 +243,36 @@ module lid() {
     
     }
 
+}
+
+module stand() 
+{
+    width = 160;
+    depth = 80;
+    height = 20;
+    wall = 5;
+    tol=0.2;
+
+    difference()
+    {
+        union()
+        {
+            // baseplate
+            cuboid([width, depth, wall], chamfer=chamfer, except=BOTTOM, anchor=BOTTOM);
+            // holder
+            cuboid([width,overall_height+2*wall+2*tol,height], chamfer=chamfer, except=BOTTOM, anchor=BOTTOM);
+        }
+        // cutout for qlock
+        translate([0,0,wall])cuboid([width+3*chamfer, overall_height+2*tol,height+chamfer], chamfer=chamfer-1, anchor=BOTTOM);
+        translate([0,0,-4])cuboid([11.5,depth/2+4,height+8], rounding=2, anchor=FRONT+BOTTOM, $fn=64);
+    }
+    translate([0,overall_height/2+tol,wall]) difference()
+    {
+        rotate([0,90,0])cyl(d=24, h=15.5, chamfer=1, $fn=64);
+        translate([0,0,-wall])cuboid([30,30,30], anchor=TOP);
+        translate([0,wall,0])cuboid([30,30,30], anchor=FRONT);
+        cuboid([11.5,30,30]);
+    }
 }
 
 module assembly()
@@ -267,6 +298,8 @@ module assembly()
 //color("black")translate([0,0,pcb_to_diffusor])rotate([180,0,180])grid(grid_thickness,grid_height);
 //color("lime")translate([0,0,pcb_to_diffusor+1.6])rotate([180,0,180])import("./stl/board.stl");
 //color("lightblue")translate([0,0,body_height+lid_thickness])rotate([180,0,180])lid();
-//grid(grid_thickness,grid_height);
-lid();
-//translate([0,diffusor_thickness,size_y/2,])rotate([90,0,180])assembly();
+grid(grid_thickness,grid_height);
+//lid();
+//translate([0,diffusor_thickness-overall_height/2,size_y/2+5])rotate([90,0,180])assembly();
+//stand();
+

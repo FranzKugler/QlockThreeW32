@@ -67,6 +67,7 @@ overall_height = math.ceil(diffusor_thickness + pcb_to_diffusor + 1.6 + 11)
 body_height = overall_height - lid_thickness - diffusor_thickness
 
 font = "Arial"
+font_style = FontStyle.BOLD   # "Arial:style=Bold" - OpenSCAD's font string has no build123d equivalent
 
 # OpenSCAD renders a face at 100 dpi with 72 pt/inch, so its text size is
 # 72/100 of the em that build123d's font_size sets. Scaling by this makes a
@@ -74,8 +75,10 @@ font = "Arial"
 OPENSCAD_TEXT_SIZE = 100 / 72
 
 # BOSL2 anchors as Align tuples
+CENTER = (Align.CENTER, Align.CENTER, Align.CENTER)
 BOTTOM = (Align.CENTER, Align.CENTER, Align.MIN)
 TOP = (Align.CENTER, Align.CENTER, Align.MAX)
+FRONT = (Align.CENTER, Align.MIN, Align.CENTER)
 FRONT_BOTTOM = (Align.CENTER, Align.MIN, Align.MIN)
 BACK_BOTTOM = (Align.CENTER, Align.MAX, Align.MIN)
 
@@ -220,6 +223,18 @@ def cyl(radius: float, height: float, chamfer1: float = 0.0, chamfer2: float = 0
     return part
 
 
+def wedge(width: float, thickness: float, height: float) -> Part:
+    """BOSL2 wedge([width, thickness, height], spin=180, anchor=BACK+BOTTOM):
+    a ramp, `width` wide and centred on X, tapering from a knife edge at
+    Y=0 up to full `height` at Y=thickness. Only the one placement this file
+    uses, not the general BOSL2 primitive (which anchors and spins a wedge
+    that starts out centred on the origin).
+    """
+    plane = Plane(origin=(0, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
+    profile = plane * Polygon((0, 0), (thickness, 0), (thickness, height), align=None)
+    return extrude(profile, amount=width / 2, both=True)
+
+
 def m3_flat_head_hole(length: float) -> Part:
     """BOSL2 screw_hole("M3", length, head="flat").
 
@@ -274,7 +289,7 @@ def grid(gt: float, h: float, ltol: float = 0.0) -> Part:
             parts.append(Pos(x, y, 0) * Box(ldx, ldy, 7, align=BOTTOM))
 
     dz = 1.0   # blinds sit 1mm above the mask
-    di = 1.6   # how far the funnel reaches into the cell
+    di = 1.0   # how far the funnel reaches into the cell
     blind_z = pcb_to_diffusor - mask_thickness - 3 - dz
     # a cell wall that funnels out towards the mask
     funnel = Pos(0, 0, 3.001) * chamfered_box(
@@ -333,13 +348,13 @@ def _letters(letters: list[list[str]]) -> Part:
 
     # we're adjusted to baseline, so calculate offset that the baseline is in
     # the middle of the cell (textmetrics("A", lettersize).size[1] / 2)
-    dy = Text("A", font_size, font=font,
+    dy = Text("A", font_size, font=font, font_style=font_style,
               text_align=(TextAlign.CENTER, TextAlign.BOTTOM)).bounding_box().size.Y / 2
 
     faces = []
     for x in range(11):
         for y in range(10):
-            glyph = Text(letters[y][x], font_size, font=font,
+            glyph = Text(letters[y][x], font_size, font=font, font_style=font_style,
                          text_align=(TextAlign.CENTER, TextAlign.BOTTOM))
             # now place the correct letter at its place
             placed = Pos((5 - x) * ldx, (4.5 - y) * ldy - dy) * mirror(glyph, Plane.YZ)
@@ -478,6 +493,8 @@ def lid() -> Part:
         added.append(at * Pos(0, 0, 2) * cyl(1.2, pin_height, rounding1=-0.7, rounding2=0.4))
         # small fingers holding the cylinder
         added.append(at * chamfered_box(3, 12, 2, 0.4, edges="bottom", align=FRONT_BOTTOM))
+        # thickened where the finger is rooted, tapering to nothing at the tip
+        added.append(at * Pos(0, 0, 2) * wedge(3, 12, 2))
         added.append(at * cyl(2.5, 2, chamfer1=0.4))
 
     # rest of keyhole
@@ -490,6 +507,48 @@ def lid() -> Part:
     added.append(Pos(0, screw_y - head_dia / 2, 0) * keyhole)
 
     return result + added
+
+
+def stand() -> Part:
+    """A stand to prop the clock up - work in progress, not yet printed.
+
+    Mirrors body.scad's stand(), which is likewise defined but not called
+    from its build (the commented-out `//stand();` at the bottom); not in
+    `panels_to_print()`/`build_all()` below for the same reason.
+    """
+    width = 160
+    depth = 80
+    height = 20
+    wall = 5
+    tol = 0.2
+
+    # baseplate, and the holder standing on it, chamfered like the body/lid
+    result = (
+        chamfered_box(width, depth, wall, chamfer_size, edges="except_bottom")
+        + chamfered_box(width, overall_height + 2 * wall + 2 * tol, height,
+                        chamfer_size, edges="except_bottom")
+    )
+
+    # the slot the clock's body slides down into, `wall` thick on both sides
+    slot = Box(width + 3 * chamfer_size, overall_height + 2 * tol,
+               height + chamfer_size, align=BOTTOM)
+    slot = chamfer(slot.edges(), chamfer_size - 1)
+    # a handle/cable slot through the front, rounded all round
+    handle = Box(11.5, depth / 2 + 4, height + 8, align=FRONT_BOTTOM)
+    handle = fillet(handle.edges(), 2)
+    result -= [Pos(0, 0, wall) * slot, Pos(0, 0, -4) * handle]
+
+    # a pair of feet at the back, flattened to sit flush and against the
+    # clock's own back panel, split by the same width as the handle slot
+    foot = Rot(0, 90, 0) * cyl(12, 15.5, chamfer1=1, chamfer2=1, align=CENTER)
+    foot -= [
+        Pos(0, 0, -wall) * Box(30, 30, 30, align=TOP),
+        Pos(0, wall, 0) * Box(30, 30, 30, align=FRONT),
+        Box(11.5, 30, 30, align=CENTER),
+    ]
+    result += Pos(0, overall_height / 2 + tol, wall) * foot
+
+    return result
 
 
 # ------------------------------------------------------------------ assembly
