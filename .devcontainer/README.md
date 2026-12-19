@@ -13,14 +13,40 @@ The repository is bind-mounted at `/workspace`. PlatformIO, npm, and Claude
 state use separate named volumes, so package downloads and authentication
 survive container recreation. The container has no Docker socket, no devices,
 no added capabilities, and is not privileged. It runs as `developer`, whose
-UID/GID come from `DEV_UID`/`DEV_GID` (default 1000, the host user who starts
-it), plus the shared group described below.
+UID/GID come from `DEV_UID`/`DEV_GID` (default 1000), plus the shared group
+described below.
+
+## One uid for everybody
+
+`franz` and `hermes` both work **in this one container** - the project name in
+`compose.yaml` is fixed, so there is only ever one per host - and therefore as
+the same uid, 1000. Keep it that way; do not set `DEV_UID` for one of them.
+
+The shared group below is not enough on its own. Some operations need the
+*owner*, not write access: `chmod`, `utime`, and with them `shutil.copy2`.
+PlatformIO restores `pioarduino-build.py` in the Arduino framework with exactly
+that on every build, so a framework installed under one uid fails the other's
+build at the very end with `*** [checkprogsize] Operation not permitted`. That
+happened while the image still defaulted to uid 1001.
+
+Files left behind by such an earlier uid are moved over once, on the host:
+
+```bash
+sudo find <repo> -uid 1001 -exec chown -h 1000 {} +
+for v in platformio-cache npm-cache claude-state ssh-state; do
+  docker run --rm -v qlockthreew32-dev_$v:/v debian \
+    find /v -uid 1001 -exec chown -h 1000 {} +
+done
+```
+
+Check the volume names with `docker volume ls | grep qlockthreew32` first.
 
 ## Shared group: two users, one checkout
 
-The checkout is worked on by two host users, `franz` and `hermes`, from their
-own containers. Neither owns the other's files, so write access goes through
-the group **`qlockthreew32-dev` (GID 2000)**, of which both are members:
+The checkout is also worked on from the host, by two users, `franz` and
+`hermes`. Neither owns the other's files, so write access goes through the
+group **`qlockthreew32-dev` (GID 2000)**, of which both are members, and which
+the container user joins too:
 
 - every directory is setgid to that group (`2775`), so new files inherit it;
 - a default ACL grants the group `rwX`, so new files are group-writable

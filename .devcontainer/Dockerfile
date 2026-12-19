@@ -1,8 +1,12 @@
 # syntax=docker/dockerfile:1.7
 FROM node:22-bookworm@sha256:8a34c4ab3ea2c5cd194f07e317b2a8f09461d3c8b05c4e34c8ccd56d56024c4d
 
-ARG DEV_UID=1001
-ARG DEV_GID=1001
+# One uid for everybody who works in this container - franz and hermes both.
+# Group rights do not cover everything: PlatformIO restores a framework file
+# with shutil.copy2 on every build, which sets its times and mode, and only
+# the owner may do that. Matches the default in compose.yaml; see README.md.
+ARG DEV_UID=1000
+ARG DEV_GID=1000
 # The group franz and hermes share on the host. The repository's directories
 # are setgid to it and its files group-writable, so membership is all a
 # container user needs to edit what the other one wrote - see README.md.
